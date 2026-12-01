@@ -1,0 +1,330 @@
+{
+  "robocasa365-pretrain-atomic/data/chunk-000/file-000.parquet": {
+    "bytes": 39941691,
+    "sha256": "c76d5148d77b928afc41e024ea06faf4bf8c7c724e0302e26973496bfebb5b48"
+  },
+  "robocasa365-pretrain-atomic/data/chunk-000/file-001.parquet": {
+    "bytes": 40077961,
+    "sha256": "088463372d35315a9014842a9aa7330d7ec78d37c59084f4e0e6054ce8b0aed8"
+  },
+  "robocasa365-pretrain-atomic/data/chunk-000/file-002.parquet": {
+    "bytes": 39997183,
+    "sha256": "b76b314db6e14833f2d248b1ae315c1ae44b33b992e726460b7068b295aa6c37"
+  },
+  "robocasa365-pretrain-atomic/data/chunk-000/file-003.parquet": {
+    "bytes": 39804343,
+    "sha256": "84e50f04950cf18f134e7dcb06d05737b4974e4f600662629cb3666893cfe390"
+  },
+  "robocasa365-pretrain-atomic/data/chunk-000/file-004.parquet": {
+    "bytes": 4726234,
+    "sha256": "c0f326bf6b1da17f5dfdfe5308a23f844b94b53390e5ef5dd0c3ced4bd8f6aed"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-000.parquet": {
+    "bytes": 40199007,
+    "sha256": "2f408bf42abb14053249fa9d85d1eed4ec6878a5e74123ad60886b251861e5ae"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-001.parquet": {
+    "bytes": 39850496,
+    "sha256": "fe7f03e500725d5b49d0d336fe85927c14ec7be985cf71ac4edbc61bf7c286f4"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-002.parquet": {
+    "bytes": 40599700,
+    "sha256": "24689514798d353c5f876effcb0ea93478148cd6ae8b4b3e0a192692a7ea4bb0"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-003.parquet": {
+    "bytes": 40319241,
+    "sha256": "1f5612c888e28934d66a345351ed7fb6e4a728d4b4bf86e2b8909465e990146e"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-004.parquet": {
+    "bytes": 41322578,
+    "sha256": "c3b7cc66e346f481d5dc64f15770d60431f62264478cc9dfa5b98c31d07d51ae"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-005.parquet": {
+    "bytes": 40544945,
+    "sha256": "7102642cb0563eb5b138528b940cc74b7fcfd831709f687560fb50cc6d359877"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-006.parquet": {
+    "bytes": 40586708,
+    "sha256": "57746ebc9f3a3d0d38333f3bd624c9fe514b8d65cc7b302dbb6bfd1e38cdba69"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-007.parquet": {
+    "bytes": 39530863,
+    "sha256": "cf8d23ff79731b36f8427e6f9de77da6e3620cf79c7f3db223766ac9b7799e60"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-008.parquet": {
+    "bytes": 40266674,
+    "sha256": "7186e19a18e2ccd7352c263c57bf615d6e930d139e007988db4f89eb3ef458b9"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-009.parquet": {
+    "bytes": 40713932,
+    "sha256": "e4b6ff44a1d18a58b642cb2b0af51bfce859c300f5b93b9e8f4caaed62321369"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-010.parquet": {
+    "bytes": 40731144,
+    "sha256": "d4532a812483e6fda5c3ec5a9308e3c9fa2dc62950717a56905df02fbf8c1168"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-011.parquet": {
+    "bytes": 39980349,
+    "sha256": "faad5f39907036ca44e8184507f8ec2d900fc17de8d159e1586f6e1aff002ba2"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-012.parquet": {
+    "bytes": 40044266,
+    "sha256": "c39dbb4d40ff366ce929be9b09e9062231042a34f1b7298371a5f13c6a552007"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-013.parquet": {
+    "bytes": 40168132,
+    "sha256": "097e4b2ceb7f5d0d7b712fc1d74ad687d63113567a07d29ffcb7181381a47530"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-014.parquet": {
+    "bytes": 40153850,
+    "sha256": "6ac94fc4a78a82b2a952ade578b9d93519c183b8006aef44d5905ce4353a8972"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-015.parquet": {
+    "bytes": 40651736,
+    "sha256": "018650cebce67fe9ce1f97c96ce3cf328fbbbd7b15a5c1c1328218cb15efeca1"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-016.parquet": {
+    "bytes": 40046837,
+    "sha256": "593da40894181fda34c178ec7d4ca3c7d050cfa6bc95d37aac7130a1b9fc8089"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-017.parquet": {
+    "bytes": 40364902,
+    "sha256": "87370470fd1c88fc3838cf1834bb2a40d718f1cef3481a35622268e04b1c1975"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-018.parquet": {
+    "bytes": 40349773,
+    "sha256": "8cbf81b0fd3cb92c4ed265a9bf9b7b727b3a549079d1bace2dcb02e4f0bcf5e0"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-019.parquet": {
+    "bytes": 40169512,
+    "sha256": "f2e0250608323b71a3572bfb423bfaaeb4a58fcf3987169adcefe103f0236396"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-020.parquet": {
+    "bytes": 41214303,
+    "sha256": "8c21a448a5d102fb26706211c9085638084f4c2589df297f5b92079b4b2b328f"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-021.parquet": {
+    "bytes": 40294671,
+    "sha256": "d61a78df1da7a875f504a84044c1412055a2e88970d6b4253eb7f8647a910702"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-022.parquet": {
+    "bytes": 39867443,
+    "sha256": "9e1da4f374977fab15f18f80a7c7425cf17af5e6a403fc034fa7e8779a4b7501"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-023.parquet": {
+    "bytes": 40232237,
+    "sha256": "e6b8816a367653059904691842fc3dbcf6a0c6d64d26557a0596edb039296ca9"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-024.parquet": {
+    "bytes": 40549861,
+    "sha256": "fd43be572fcefb0487d6fab1df41bac6b901178ec0576bf5b4a4cbb0be18b5ef"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-025.parquet": {
+    "bytes": 38158124,
+    "sha256": "f4e9287c75d8289332932a81267589dc17393214690698c7ab43f79a9ba1d751"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-026.parquet": {
+    "bytes": 39780019,
+    "sha256": "e41fde6fd80d1559c2477c630eb0425755c44d41a6d8a38e7cb88fb4f9b92944"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-027.parquet": {
+    "bytes": 40536673,
+    "sha256": "fce13d8ad474ecfeb94636378193fb8b860248e83a7868b26dd3e1d3f0fa5963"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-028.parquet": {
+    "bytes": 40310671,
+    "sha256": "e07e16fd01fb410a05732a9655615e77f5c849a6d3bf230c1c9635932de284c6"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-029.parquet": {
+    "bytes": 40350043,
+    "sha256": "0b2e8865b79f8705036800ceda658301c210eb49d168044d451ca5db6875fcd6"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-030.parquet": {
+    "bytes": 40224250,
+    "sha256": "7fc778a1ccdebe2a8e9062e6ee94d3070e2c2fcc273c773d27430c38c38b6e19"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-031.parquet": {
+    "bytes": 40301284,
+    "sha256": "e627ced084206dba1de1ed49587e13acedcd0fdd4acba50bec37a3b0d8d26c1a"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-032.parquet": {
+    "bytes": 40027018,
+    "sha256": "a2e1842d078d7452bc168d6abc1271dc523765cbc06b946dbd09c20779b252d5"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-033.parquet": {
+    "bytes": 40060747,
+    "sha256": "835d32bc13c3d56f975ec47c35f566441f158857768100455f77edea3c603341"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-034.parquet": {
+    "bytes": 40940636,
+    "sha256": "10bd47facb31d9c182327d25ff69420834f0efed323527bd6d924594e761517b"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-035.parquet": {
+    "bytes": 40418206,
+    "sha256": "a36fc73870b33c784705807ba333f582f8b35b5171dbb202f8396e5f09e776d5"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-036.parquet": {
+    "bytes": 40111444,
+    "sha256": "673a918158cf0da2c0607bd6bd88e85381e26b958c982fa3c0c50bfc16e0f6ac"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-037.parquet": {
+    "bytes": 40823481,
+    "sha256": "8c8e3de85b6c161612014e3135f72cf90829c75f60a992f634d581f5d47a5847"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-038.parquet": {
+    "bytes": 40756665,
+    "sha256": "6d77f22d2d6b80ec2893f79ffeb32c24d70e77329c61afc12515a76bf703d219"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-039.parquet": {
+    "bytes": 40432264,
+    "sha256": "fce2ff5b645b18a4d7b3dc668672eae808c97a546982ca7b5387144443d28952"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-040.parquet": {
+    "bytes": 40674693,
+    "sha256": "95fc53f4f31e64d781b64d50362be6865578435426899832ea7463c734715b61"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-041.parquet": {
+    "bytes": 40031182,
+    "sha256": "4e7e3838857b0bd77e0b19a881648ba28d27539a2a1aedf812a8818597d03831"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-042.parquet": {
+    "bytes": 40731408,
+    "sha256": "dc1c8ef4214f506a885b00b8542d544cff36a0575a1a6b34cebe17f46aeb04be"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-043.parquet": {
+    "bytes": 40921844,
+    "sha256": "206f18bfdb974840a0c5e41fa6927e27b56c8643b5135b7e59ec33be13377f59"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-044.parquet": {
+    "bytes": 39010155,
+    "sha256": "9ddf2a4eaf22e06297602dd862184df492b7e00c1e95aa29c075bc2f5c0f90e9"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-045.parquet": {
+    "bytes": 40144769,
+    "sha256": "1b80d71cb4be82dbb047439d0d0d347f80d9392270f6cba4d1b4a5a685533557"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-046.parquet": {
+    "bytes": 40033589,
+    "sha256": "db9124d1654e4837ba56a578be2d71c66f9d33f98566493ac6148f9e4b47e738"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-047.parquet": {
+    "bytes": 40892211,
+    "sha256": "91f733d85505c91e94b18b51421486959aa717eef4b65e9cd2a43a5b4b028171"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-048.parquet": {
+    "bytes": 40257052,
+    "sha256": "7f69346aadb4597e0f1b7cd226632941e6f9bdfb10be3ac797378e8e24fd5968"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-049.parquet": {
+    "bytes": 40436049,
+    "sha256": "6542e1b436ad5e1803302133f9d5493365ed8902105f0becff5296e4b3463270"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-050.parquet": {
+    "bytes": 39870131,
+    "sha256": "6efbedc86f6cc9d44bce931f8b704b52ec56744d7c740908d002f699eb9af1b4"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-051.parquet": {
+    "bytes": 40078655,
+    "sha256": "3c304d2d86705e743bdd9ed93f1e38e80dbc7d609950b14aa46d6a2b6d389e4a"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-052.parquet": {
+    "bytes": 39852159,
+    "sha256": "7cd515b071360962f5dbf409748827b39f0a2f9010cdc68a4ce35aa389bbf46e"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-053.parquet": {
+    "bytes": 40650726,
+    "sha256": "73fe9900b67417d800f99d6d2e9d673bfff1d06ecb442deb2d17e191aca18a9d"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-054.parquet": {
+    "bytes": 40733058,
+    "sha256": "cd44c631c86b725f926ec32f8b80789b174bf8d874306f2a480b8bc2eae4fc85"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-055.parquet": {
+    "bytes": 40207474,
+    "sha256": "ddc1297712ea1651925df161255defbfcf3726d4861b21dc4847f5ab2b881c02"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-056.parquet": {
+    "bytes": 40005731,
+    "sha256": "896f93f1460bd0819b51f7d503480c8c1d53303f4e97c892d10b7cf845d1d667"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-057.parquet": {
+    "bytes": 39970387,
+    "sha256": "ea619372fa15bc73c30d6633542e5753c2e7a6d93d9cd96f316b891dc2afcae1"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-058.parquet": {
+    "bytes": 39108970,
+    "sha256": "5c36abd27a2f747fabe6b11f395c2d25d8bad18122a35e1111659c578a6905e0"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-059.parquet": {
+    "bytes": 40549128,
+    "sha256": "905b2aa54e99f3af8f67da4e71948d2d36198188bf42a499ed2774766f57f803"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-060.parquet": {
+    "bytes": 40274621,
+    "sha256": "38c3db9730ade8b8c018275430c7b3880bcb8c9f2ad35588362f00dfe5790ac0"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-061.parquet": {
+    "bytes": 39943109,
+    "sha256": "fa4a282e161acf33850742df5f8cef55ffa34e1fdf16be02c6e79d8730ec3b4a"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-062.parquet": {
+    "bytes": 40494756,
+    "sha256": "f35c851c65c40a83c103c030610e86f8d7373acc5b20a6b0f1d5ea78c5d1b9cb"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-063.parquet": {
+    "bytes": 40388796,
+    "sha256": "26b13ad6f015e8f09c3db602469b0df64f562eb91ddc66bfee0a4e3d8124f3da"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-064.parquet": {
+    "bytes": 40181361,
+    "sha256": "fd0ac2a1e6a57533dd987dd68217c1862cb33eba0ca04bf79418a0001460c026"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-065.parquet": {
+    "bytes": 40451773,
+    "sha256": "52ae69b3a00654a6a846495c0ac796f79feec05fef33e02db1693fb4ff58fdbf"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-066.parquet": {
+    "bytes": 39639586,
+    "sha256": "131cb9df9c3e6752f529d8e09cd9c96e1fbcee429e99171613d67402deec4372"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-067.parquet": {
+    "bytes": 40382680,
+    "sha256": "e336876c18d1f07ad45f85b743d569bc465a3317edcf94393f66c2caaa9670ed"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-068.parquet": {
+    "bytes": 40207436,
+    "sha256": "220278e762282f449a26e1387e3552df65fc68f338f282b70a9732095fa83ed6"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-069.parquet": {
+    "bytes": 40545919,
+    "sha256": "00467c48e4c432832f7df17276fe32cec47f6693a938682146d9b610fa2013a8"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-070.parquet": {
+    "bytes": 40679537,
+    "sha256": "48060f618e263362fbf2e3a46e6401ce96173d8dbdd8417bc983f3a74a68c24f"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-071.parquet": {
+    "bytes": 40347993,
+    "sha256": "ae9eae0b49fc29e186ec70db8f8d628e1357cc3f7d1adeca80ad940a23bb27da"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-072.parquet": {
+    "bytes": 40253589,
+    "sha256": "55aaff72c171397ef96a4c0cd8be56c7d963affb1cfab8f0444d462656f1cf10"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-073.parquet": {
+    "bytes": 40243787,
+    "sha256": "ed1c556473bdefd675680743cc479fba29e4f0dfb6bf0d8822c91bb8825a936f"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-074.parquet": {
+    "bytes": 39453641,
+    "sha256": "b949d41f91433dfdd5f432cc164d017e83ffaac24121e9d48f220cfcb1c00359"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-075.parquet": {
+    "bytes": 39800270,
+    "sha256": "2284060e7dda072e96d6a092d20fedeef26c2db4a5ea2db17d63c0313b0298bf"
+  },
+  "robocasa365-pretrain-composite/data/chunk-000/file-076.parquet": {
+    "bytes": 1880914,
+    "sha256": "f303d304f0388ad7157de66b38818cc546c9e57ab7e0cbbbe2362925058e3484"
+  }
+}

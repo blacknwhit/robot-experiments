@@ -2,6 +2,8 @@
 
 以实验为单位管理PI0.5 / RoboCasa365的代码、配置、过程与结果。
 
+[EXP-010 RobotOnly Sync 12D · 8 × H100 交接与启动](experiments/exp010_robonly_suffix_70k/README.zh-CN.md)
+
 **全局入口：[EXPERIMENTS.md 实验总览](EXPERIMENTS.md)**。先选择实验，再进入对应目录；不要把新实验流程混入旧PI0.5/FIXED文档。
 
 | 实验 | 独立入口 |
