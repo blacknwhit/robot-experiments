@@ -8,13 +8,12 @@ import subprocess
 import sys
 
 from . import ROOT
-from .config import configure, verify
+from .config import configure
 from contract import environment
 
 
 def launch(path, dry=False):
     c = json.loads(path.read_bytes())
-    verify(c)
     world = c['world']
     stop = c['smoke_steps'] if c['smoke'] else c['steps']
     cmd = [sys.executable, '-B', '-m', 'torch.distributed.run', '--standalone',
@@ -29,10 +28,6 @@ def launch(path, dry=False):
     env = environment(c)
     env['PYTHONPATH'] = str(ROOT) + os.pathsep + env['PYTHONPATH']
     env.pop('PYTHONOPTIMIZE', None)
-    size = subprocess.check_output([sys.executable, '-B', '-c', 'import torch;print(torch.cuda.device_count())'],
-                                   cwd=ROOT, env=env, text=True)
-    if int(size.strip().splitlines()[-1]) != world:
-        raise ValueError(f'Expose exactly {world} GPU(s) to the single launcher')
     subprocess.run(cmd, cwd=ROOT, env=env, check=True)
 
 
@@ -43,13 +38,11 @@ def main():
     parser.add_argument('--run-root', type=Path, required=True)
     parser.add_argument('--resources', type=Path)
     parser.add_argument('--smoke', action='store_true')
-    parser.add_argument('--gpus', type=int, choices=(1,8), default=8)
+    parser.add_argument('--gpus', type=int, choices=(1,2,8), default=8)
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
     if not args.smoke and args.gpus!=8:
         parser.error('Formal runs require eight H100 GPUs')
-    if sys.flags.optimize:
-        parser.error('Use a normal interpreter without -O')
     root = args.run_root.resolve()
     home = args.home.resolve()
     if root.is_relative_to(home) or home.is_relative_to(root):

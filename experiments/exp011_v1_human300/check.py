@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 from statistics import median
 
-from .config import verify
+from .preflight import verify
 from .run import launch
 from contract import write_json
 from scope import object_hash
@@ -88,16 +88,17 @@ def audit(run, c):
 
 
 def replay(run, c):
-    if not c['smoke'] or c['world']!=1 or c['smoke_steps']!=10:
-        raise ValueError('Cold verification is restricted to a single GPU 10-step smoke')
+    if not c['smoke'] or c['world'] not in (1,2) or c['smoke_steps']!=10:
+        raise ValueError('Cold verification is restricted to a one- or two-GPU 10-step smoke')
     held = run/'continuous'
     if held.exists():
         raise FileExistsError('This smoke already has a retained reference. Inspect it or use a fresh smoke root.')
     _, reference = audit(run,c)
     from rk_checkpoint import inspect_checkpoint
-    inspect_checkpoint(run/'checkpoints/step_0000005', object_hash(c), 1)
+    inspect_checkpoint(run/'checkpoints/step_0000005', object_hash(c), c['world'])
     held.mkdir()
-    for f in ('checkpoints/step_0000010','exports/step_0000010','FINISHED.json','last_start_rank0.json','metrics.jsonl'):
+    ranks = [f'last_start_rank{i}.json' for i in range(c['world'])]
+    for f in ('checkpoints/step_0000010','exports/step_0000010','FINISHED.json',*ranks,'metrics.jsonl'):
         dest = held/f
         dest.parent.mkdir(exist_ok=True)
         (run/f).rename(dest)
@@ -105,10 +106,14 @@ def replay(run, c):
     (run/'metrics.jsonl').write_bytes(b''.join(lines[:5]))
     launch(run/'config.json')
     result, actual = audit(run,c)
-    cold = read(run/'last_start_rank0.json')
-    first = read(held/'last_start_rank0.json')
-    if cold['step']!=5 or cold['next_sample']!=320 or first['step']!=0 or first['pid']==cold['pid']:
+    starts = [read(held/name) for name in ranks]
+    resumes = [read(run/name) for name in ranks]
+    if (any(r['step']!=0 for r in starts) or any(
+            r['step']!=5 or r['next_sample']!=320 for r in resumes)
+            or len({r['pid'] for r in starts+resumes})!=2*c['world']):
         raise ValueError('Missing cross-process resume')
+    result['verified_resume_ranks']=len(resumes)
+    first, cold = starts[0], resumes[0]
     for a,b in zip(reference[5:], actual[5:]):
         if any(a[k]!=b[k] for k in ('action_loss','trajectory_loss','grad_norm','lrs','next_sample')):
             raise ValueError(f'Replay mismatch at {a["step"]}')

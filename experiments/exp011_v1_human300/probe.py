@@ -42,7 +42,7 @@ def policy(spec_file, observation):
 def run(run_dir):
     import pyarrow
     import numpy as np
-    from .config import verify
+    from .preflight import verify
     from .data import Dataset
     from window_index import ensure_index
     from robot_eval.spec import load_spec

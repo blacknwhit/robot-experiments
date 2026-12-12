@@ -11,6 +11,10 @@ def episode_geometry(states):
     for sl in (slice(3, 7), slice(10, 14)):
         if np.any(np.linalg.norm(states[:, sl], axis=-1) < 1e-8):
             raise ValueError("Degenerate observed quaternion")
+    return _geometry(states)
+
+
+def _geometry(states):
     base = quaternion_matrix(states[:, 3:7])
     palm = quaternion_matrix(states[:, 10:14]) @ HAND_TO_PALM
     points = np.zeros((len(states), 4, 3))
@@ -53,5 +57,16 @@ def window_targets(states, starts=None):
 
 
 def encode_state_window(states, scale):
-    x, valid = window_targets(states, [0])
-    return np.where(valid[0], x[0] / scale, 0.), valid[0]
+    """Compute only the requested poses. The offline statistics pass validates raw states."""
+    use = NODES < len(states)
+    poses = np.asarray(states)[NODES[use]].astype(np.float64, copy=False)
+    arm, axes, chassis = _geometry(poses)
+    delta = arm - arm[0]
+    delta[0] = arm[0] - arm[0, :2].mean(axis=0)
+    base = (chassis - chassis[0]) @ axes[0]
+    values = np.zeros((len(NODES), 16), np.float32)
+    values[use, :12] = delta.reshape(-1,12)
+    values[use, 12:] = base[:, :, :2].reshape(-1,4)
+    mask = np.broadcast_to(use[:, None], values.shape).copy()
+    mask[0, 12:] = False
+    return values / scale, mask

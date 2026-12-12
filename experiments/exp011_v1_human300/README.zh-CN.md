@@ -26,6 +26,7 @@ mkdir -p "$E"
 git rev-parse HEAD
 sha256sum --quiet -c "$X/SHA256SUMS"
 sha256sum --quiet -c experiments/exp010_robonly_suffix_70k/SHA256SUMS
+"$POLICY_PY" -B -m experiments.exp011_v1_human300.preflight
 export PYTHONPATH="${EXP010_EXTENSIONS:-$PWD}:${PYTHONPATH:-}"
 "$POLICY_PY" -B -c 'import pyarrow, av, datasets, torch; from flash_attn import flash_attn_varlen_func; from transformers.models.siglip import check; assert check.check_whether_transformers_replace_is_installed_correctly(); print(torch.__version__,torch.cuda.device_count())'
 opts=()
@@ -36,7 +37,7 @@ bash "$X/train.sh" v1 --dry-run
 bash "$X/train.sh" base --dry-run
 ~~~
 
-预览必须得到 `--nproc_per_node=8`、micro=8、accumulation=1、global_batch=64、workers_per_rank=4、stop=70000。预览后请固定本次 Git commit、资源位置、解释器和运行根。首次部署时 SHA 核验会顺序读取底座与数值数据。
+预览必须得到 `--nproc_per_node=8`、micro=8、accumulation=1、global_batch=64、workers_per_rank=4、stop=70000。预览后请固定本次 Git commit、资源位置、解释器和运行根。首次部署、切换 Git 版本或更换资源时，单独执行上面的校验。源码、统计、底座权重和 Arrow 分片的完整核查不进入训练命令，也不放到调度器的重排脚本里。训练时保留采样器原有的随机种子生成方式、首次建数据索引的示范匹配、rank 0 的轻量配置指纹和恢复检查。不要把旧版本的 config.json 或断点放入新版本的实验根；已有作业按原提交续训。
 
 - 只读资源默认包括 H 下的 `models/pi05_base_pytorch/model.safetensors`、`models/robocasa_norm/norm_stats.json`、`cache/openpi/big_vision/paligemma_tokenizer.model`、`data/robocasa365` 和 `cache/arrow`。覆盖项依次为 `base_checkpoint`、`norm_stats`、`tokenizer`、`data_root`、`arrow_cache`。训练节点与评测节点需要相同挂载路径。
 - 两个 LeRobot 聚合版本按 [EXP-010 的 scope](../exp010_robonly_suffix_70k/scope.py) 固定为 atomic `d5eac857…`、composite `4a5e4552…`。每任务 100 条、数据种子 0、共 30,000 条和 27,815,381 帧。沿用 IID 采样、任务权重指数 0.4、原始窗口顺序和动作重排。Arrow 清单绑定绝对路径和源文件时间。换挂载时请先在可写准备环境用 `scripts/prepare_arrow.py --home "$H"` 生成缓存，再只读共享，不能直接照搬旧路径的 manifest。
@@ -120,10 +121,13 @@ bash "$X/eval.sh" full "$MODEL_SPEC" "$RUN/eval-70k"
 - 图片沿用 EXP-010 和 EXP-011 原生槽位增强，左外部镜头执行 95% 裁剪与小角度旋转，三视角均做颜色增强。不要套用 EXP-012 的教师或增强。轨迹预测质量须用完整训练断点诊断。
 - 仓库版本已在单 H100 做两臂各 10 步、换进程恢复第 5 步再跑 6–10 步。八进程 Gloo 数值测试用小模型覆盖非均匀有效掩码、梯度、未封口回退与 RNG 恢复。未在本轮运行八张实体卡或 2,500 局。目标集群需用上面的八卡短测和渲染冒烟验收。
 
-可选复现本地冷恢复试验。只对新建的一卡 smoke 目录使用一次 `--cold`。该命令保留原始 10 步产物到 continuous 并重放后五步，拒绝正式目录。每臂需预留约 150 GB，短测与正式配置目录相互隔离。
+可选的冷恢复试验支持 1 或 2 张 H100。单卡为 8×8，双卡为每卡 8、累积 4，全局均为 64。只有同一拓扑下的恢复比较才要求随机数和更新逐位一致。每个新建的短测目录只执行一次 `--cold`，从第 5 步换进程恢复并核对全部 rank 的 RNG、模型、优化器、LR 与数据游标。连续运行产物另存到 continuous。每臂预留约 150 GB。训练不做模型逐叶哈希，只有专用的冷恢复验证才读取两份完整状态。
 
 ~~~bash
 CUDA_VISIBLE_DEVICES="" "$POLICY_PY" -B -m experiments.exp011_v1_human300.ddp_check
-bash "$X/train.sh" v1 --smoke --gpus 1
-"$POLICY_PY" -B -m experiments.exp011_v1_human300.check "$E/human300-v1-s42-smoke1" --cold
+N=2  # 只暴露 N 张 H100，单卡时改成 1
+for arm in v1 base; do
+  bash "$X/train.sh" "$arm" --smoke --gpus "$N"
+  "$POLICY_PY" -B -m experiments.exp011_v1_human300.check "$E/human300-$arm-s42-smoke$N" --cold
+done
 ~~~

@@ -17,6 +17,7 @@ class Human300Test(unittest.TestCase):
         lines = (X/'SHA256SUMS').read_text(encoding='utf8').splitlines()
         entries = {p:h for h,p in (line.split('  ',1) for line in lines)}
         self.assertEqual(len(lines),len(entries))
+        self.assertIn("experiments/exp011_v1_human300/training_code.sha256",entries)
         for folder in (X, ROOT/'runtimes/vlm_traj_v1'):
             for p in folder.rglob('*'):
                 if p.suffix in ('.py','.json','.sh','.md'):
@@ -29,17 +30,48 @@ class Human300Test(unittest.TestCase):
     def test_contract_in_clean_interpreter(self):
         # Keep the import paths used by historical experiment scripts isolated.
         subprocess.run([sys.executable,'-B','-c',"""
-from experiments.exp011_v1_human300.config import RECIPE, code_hash, verify_stats, STATS
+from experiments.exp011_v1_human300.preflight import RECIPE, code_hash, verify_stats, STATS, CODE_ID
 import json
 stats=json.loads(STATS.read_bytes())
 verify_stats(stats['selected_rows_sha256'])
-assert len(code_hash())==64
+assert code_hash()==CODE_ID
 assert RECIPE['steps']==70000 and RECIPE['schedule_steps']==100000
 assert RECIPE['steps']%RECIPE['milestone_steps']==0
 assert RECIPE['global_batch']==8*RECIPE['micro_batch']==64
 assert stats['frames']==27815381 and stats['tasks']==300
 assert stats['base_active_start_counts'][0]==0
 assert stats['control_plus_one']==5543029
+"""],cwd=ROOT,check=True)
+
+    def test_launch_does_not_scan_sources_or_read_weights(self):
+        subprocess.run([sys.executable,'-B','-c',"""
+from pathlib import Path
+import json, tempfile
+from unittest.mock import patch
+from experiments.exp011_v1_human300.config import configure
+from contract import DEFAULTS
+with tempfile.TemporaryDirectory() as tmp:
+    home=Path(tmp)/'H'
+    for key in ('base_checkpoint','tokenizer','norm_stats'):
+        p=home/DEFAULTS[key]
+        p.parent.mkdir(parents=True,exist_ok=True)
+        p.write_bytes(b'fixture')
+    run=Path(tmp)/'outputs'
+    def no_hash(*a,**k):
+        raise AssertionError('Unexpected hashing while preparing the launch')
+    with patch('hashlib.sha256',no_hash), patch('hashlib.file_digest',no_hash):
+        for gpus,smoke in ((8,False),(8,True),(2,True),(1,True)):
+            name=f'run-{gpus}-{int(smoke)}'
+            path=configure(home,run,name,'v1',smoke,None,gpus)
+            c=json.loads(path.read_bytes())
+            assert c['micro_batch']==8 and c['accumulation']*gpus==8
+            assert configure(home,run,name,'v1',smoke,None,gpus)==path
+        try:
+            configure(home,run,'bad','base',False,None,2)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('Dual GPU mode must stay smoke-only')
 """],cwd=ROOT,check=True)
 
     def test_geometry_and_masks(self):
@@ -65,6 +97,13 @@ assert stats['control_plus_one']==5543029
             np.testing.assert_array_equal(keep[0],mask)
             np.testing.assert_allclose(normalized*scale,expected[0],rtol=0,atol=1e-6)
             self.assertTrue((normalized[~mask]==0).all())
+        # Match the offline oracle exactly, including truncated windows.
+        states=np.random.default_rng(42).normal(size=(51,16)).astype('f4')
+        labels,valid=window_targets(states)
+        for start in range(len(states)):
+            v,m=encode_state_window(states[start:],scale)
+            np.testing.assert_array_equal(valid[start],m)
+            np.testing.assert_array_equal(labels[start]/scale,v)
 
     def test_packed_action_isolation(self):
         import torch

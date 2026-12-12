@@ -16,7 +16,7 @@ import torch.distributed as dist
 from omegaconf import OmegaConf
 from torch.nn.parallel import DistributedDataParallel
 
-from .config import model_spec, verify
+from .config import model_spec
 from .data import loader
 from window_index import ensure_index
 from scope import object_hash
@@ -66,10 +66,8 @@ def main():
     p.add_argument('--stop',type=int,required=True)
     a = p.parse_args()
     c = json.loads(a.config.read_bytes())
-    verify(c)
     if a.stop != (c['smoke_steps'] if c['smoke'] else c['steps']):
         raise ValueError('Wrong selected stop')
-    fingerprint = object_hash(c)
     run = Path(c['run'])
     use_traj = c['arm']=='v1'
     local_rank = int(os.environ['LOCAL_RANK'])
@@ -78,15 +76,14 @@ def main():
     from datetime import timedelta
     dist.init_process_group('nccl',timeout=timedelta(minutes=40))
     rank, world = dist.get_rank(), dist.get_world_size()
-    if 'H100' not in torch.cuda.get_device_name(device):
-        raise ValueError('EXP-011 training requires H100')
-    if world!=c['world'] or world*8*c['accumulation']!=64:
+    if world!=c['world'] or torch.cuda.device_count()!=world:
         raise ValueError('Unexpected DDP topology')
     configure_compute(not c['smoke'])
     random.seed(c['seed']+rank)
     np.random.seed(c['seed']+rank)
     torch.manual_seed(c['seed'])
     ck = run/'checkpoints'
+    fingerprint = object_hash(c) if rank==0 else None  # resume identity only
     if rank==0:
         lock = (run/'worker.lock').open('a')
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -148,8 +145,10 @@ def main():
                 batch['valid'] = batch['valid'].to(device,non_blocking=True)
             valid = sum(batch['valid'].sum() for batch in chunks).float()
             nonblocking = dist.all_reduce(valid,async_op=True)
-        metrics = torch.zeros(2,device=device)
-        if c['smoke'] or step==start+1:
+        log_step = c['smoke'] or step<=start+3 or step%50==0 or step==a.stop
+        if log_step:
+            metrics = torch.zeros(2,device=device)
+        if c['smoke']:
             slots=torch.cat([b['index'] for b in chunks]).tolist()
             first=iteration*64+rank*(64//world)
             if slots!=list(range(first,first+64//world)):
@@ -165,17 +164,17 @@ def main():
                     # DDP averages rank gradients. Undo that average only for
                     # the globally normalized sum of valid trajectory elements.
                     loss = loss+c['trajectory_weight']*min(1.,step/c['trajectory_ramp'])*world*numerator/valid
-                    metrics[1] += numerator.detach()
-                if not torch.isfinite(loss):
-                    raise FloatingPointError(f'Nonfinite objective at step {step}')
+                    if log_step:
+                        metrics[1] += numerator.detach()
                 loss.backward()
-                metrics[0] += action.detach()/len(chunks)
+                if log_step:
+                    metrics[0] += action.detach()/len(chunks)
         grad = torch.nn.utils.clip_grad_norm_(trainable,c['clip_grad_norm'],error_if_nonfinite=True,foreach=True)
         lrs = learning_rates(iteration,c)
         opt.param_groups[0]['lr'] = lrs[0]
         opt.step()
         opt.zero_grad(set_to_none=True)
-        if c['smoke'] or step<=start+3 or step%50==0 or step==a.stop:
+        if log_step:
             dist.all_reduce(metrics)
             if rank==0:
                 action_loss, traj_sum = metrics.tolist()
