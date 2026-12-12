@@ -4,7 +4,16 @@
 
 本次发布的是全量版。Proxy40 的 8k 试验为 Base 105/300、V1 124/300，仅用于选型。Human300 的正式成绩待目标集群产出。旧集群 EXP-001 的 391/2500 不作为同种子配对结果。
 
-[实测回执](validation.json) · [训练入口](train.sh) · [配置](config.py) · [模型](../../runtimes/vlm_traj_v1/training.py) · [标签](../../runtimes/vlm_traj_v1/kinematics.py) · [通用环境](../../HANDOFF.zh-CN.md) · [固定初态协议](../../docs/ASTRA_FIXED_SCENES.zh-CN.md)
+[双卡回执](validation_dual.json) · [原单卡回执](validation.json) · [训练入口](train.sh) · [配置](config.py) · [模型](../../runtimes/vlm_traj_v1/training.py) · [标签](../../runtimes/vlm_traj_v1/kinematics.py) · [通用环境](../../HANDOFF.zh-CN.md) · [固定初态协议](../../docs/ASTRA_FIXED_SCENES.zh-CN.md)
+
+**2026-12-12 双卡验收。** 精简版 `9ebbc21` 在同一台双 H100 80 GB 节点上依次完成 V1 和 Base 短测。每卡微批 8、累积 4，每步 64 个窗口。两臂首步动作损失均为 0.40211883。两次换进程冷恢复均从第 5 步的游标 320 接到第 10 步的 640。两个 rank 的 RNG、模型、Adam 和日程逐项相等，第 6–10 步损失、梯度范数及 LR 与连续运行相同。两份导出均通过 813 键签名与模型描述检查。
+
+| 模型 | 第 2–10 步中位秒/步 | 窗口/秒 | rank 0 峰值分配 GiB | 一致状态项 |
+|---|---:|---:|---:|---:|
+| V1 | 2.086 | 30.68 | 70.18 | 6,189 |
+| Base | 1.924 | 33.26 | 68.27 | 6,141 |
+
+计时含取数与更新，不含存档。双卡短测未运行仿真，也不能用于推断八卡吞吐或相对旧代码的整步加速比。原单卡回执对应 `66ccca6`。若已使用旧提交创建正式运行目录，请固定旧提交恢复，避免跨版本混用断点。
 
 ## 1. 核对数据和环境
 

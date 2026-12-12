@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-12",
+  "scope": "Human300 dual H100 80GB smoke, single node, DDP / NCCL. No simulation or full training.",
+  "tested_source": "9ebbc21134572f3c5864b660203fdb8a6f2ced88",
+  "bundle_sha256": "f3c4ae768b2491e92c0f2817b46a3933ee9ae7616f2bdb7e1d6501a2369df211",
+  "completion_sha256": "b6670c2150d1dd0dea8b0c74bfc040fe9385a7a28b8edb9e8776a988a7aaf78d",
+  "accepted": true,
+  "accumulation": 4,
+  "formal_updates": 0,
+  "global_batch": 64,
+  "micro_batch": 8,
+  "results": {
+    "base": {
+      "accepted": true,
+      "action_first_last": [
+        0.40211883187294006,
+        0.49076616764068604
+      ],
+      "arm": "base",
+      "checkpoint_bytes": 39720302558,
+      "code_sha256": "0037f69810be69b0f6e6cd07158c297ba2083f3a55db954d1ed4ca6a5a0bc4a7",
+      "continuous_median_s": 1.923979789018631,
+      "continuous_peak_allocated_gib": 68.26534986495972,
+      "cursor": 640,
+      "equal_leaves": 6141,
+      "identical_metrics_steps": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "logical_sha256": "20ce07dedc805d3f17d086cd4bcf5a31d7e11c38bbe137b437daf355d9c4c4da",
+      "median_logged_step_s": 1.923979789018631,
+      "model_spec_checked": true,
+      "native_signature_keys": 813,
+      "peak_allocated_gib": 68.26534986495972,
+      "restore_step": 5,
+      "rng_files": 2,
+      "smoke": true,
+      "stats_sha256": "0323b84b9fd8c42391fe17e8e63f1c71c09245f8de533ba4ecb3b06792031159",
+      "step": 10,
+      "trajectory_first_last": [
+        null,
+        null
+      ],
+      "verified_resume_ranks": 2,
+      "world": 2,
+      "continuous_windows_per_second": 33.264382695332074
+    },
+    "v1": {
+      "accepted": true,
+      "action_first_last": [
+        0.40211883187294006,
+        0.49039578437805176
+      ],
+      "arm": "v1",
+      "checkpoint_bytes": 40769534622,
+      "code_sha256": "0037f69810be69b0f6e6cd07158c297ba2083f3a55db954d1ed4ca6a5a0bc4a7",
+      "continuous_median_s": 2.0860421657562256,
+      "continuous_peak_allocated_gib": 70.18197441101074,
+      "cursor": 640,
+      "equal_leaves": 6189,
+      "identical_metrics_steps": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "logical_sha256": "04af0504b6fb8f4d04a80fb8492fcd8668248ba92e2aebd56510c0e4eab546a5",
+      "median_logged_step_s": 2.110293708741665,
+      "model_spec_checked": true,
+      "native_signature_keys": 813,
+      "peak_allocated_gib": 70.17565202713013,
+      "restore_step": 5,
+      "rng_files": 2,
+      "smoke": true,
+      "stats_sha256": "0323b84b9fd8c42391fe17e8e63f1c71c09245f8de533ba4ecb3b06792031159",
+      "step": 10,
+      "trajectory_first_last": [
+        0.6528097082067419,
+        0.6522007406192974
+      ],
+      "verified_resume_ranks": 2,
+      "world": 2,
+      "continuous_windows_per_second": 30.68010850911967
+    }
+  },
+  "world": 2,
+  "cpu_encoding": {
+    "shards": 82,
+    "windows": 3280,
+    "valid_mask_diff": 0,
+    "normalized_max_diff": 0,
+    "median_us_per_call": [
+      285.2945731741251,
+      124.97835365449158
+    ]
+  }
+}
