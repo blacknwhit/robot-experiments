@@ -1,5 +1,7 @@
 # 公共历史部署参考：PI0.5、Query-FIXED、3D trajectory v2
 
+[EXP-011 V1 / Base · Human300 · 8×H100 · Astra 交接与命令](experiments/exp011_v1_human300/README.zh-CN.md)
+
 EXP-010 的资源布局、八卡训练、同配置续训、70k 权重导出和 50 任务评测请见 [RobotOnly Sync 交接手册](experiments/exp010_robonly_suffix_70k/README.zh-CN.md)。
 
 **先从[EXPERIMENTS.md全局实验总览](EXPERIMENTS.md)选择实验。** [EXP-001 PI0.5](experiments/exp001_pi05_baseline/README.zh-CN.md)、[EXP-002 FIXED](experiments/exp002_query_fixed/README.zh-CN.md)和[EXP-003轨迹v2](experiments/exp003_trajectory_v2/README.zh-CN.md)各有独立记录。本页保留它们共同使用的数据来源、从零安装和历史执行参考，不并入本轮新实验。

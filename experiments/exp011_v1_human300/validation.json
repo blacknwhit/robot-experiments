@@ -1,0 +1,203 @@
+{
+  "date": "2026-12-12",
+  "scope": "Human300 engineering only",
+  "formal_updates": 0,
+  "native_panel_episodes": 0,
+  "physical_h100_devices": 1,
+  "multi_gpu_status": "8 processes on CPU/Gloo and torchrun dry-run only. NCCL and storage smoke on target pending.",
+  "formal_dry_run": [
+    {
+      "arm": "v1",
+      "world": 8,
+      "stop": 70000,
+      "micro_batch": 8,
+      "accumulation": 1,
+      "global_batch": 64,
+      "workers_per_rank": 4,
+      "schedule_steps": 100000,
+      "rows_sha256": "713f646a5b57f4ad5065982aca0731f58703b10d942204dead321ed2f94dc2dc",
+      "stats_sha256": "0323b84b9fd8c42391fe17e8e63f1c71c09245f8de533ba4ecb3b06792031159"
+    },
+    {
+      "arm": "base",
+      "world": 8,
+      "stop": 70000,
+      "micro_batch": 8,
+      "accumulation": 1,
+      "global_batch": 64,
+      "workers_per_rank": 4,
+      "schedule_steps": 100000,
+      "rows_sha256": "713f646a5b57f4ad5065982aca0731f58703b10d942204dead321ed2f94dc2dc",
+      "stats_sha256": "0323b84b9fd8c42391fe17e8e63f1c71c09245f8de533ba4ecb3b06792031159"
+    }
+  ],
+  "stats_sha256": "0323b84b9fd8c42391fe17e8e63f1c71c09245f8de533ba4ecb3b06792031159",
+  "two_cpu_fits_byte_identical": true,
+  "protocol_check": {
+    "backend": "gloo",
+    "world": 8,
+    "batch": 64,
+    "global_gradient_atol": 1e-12,
+    "equal_resume_ranks": 8,
+    "unsealed_step_skipped": true,
+    "cursor": 128
+  },
+  "smoke": {
+    "base": {
+      "cold": {
+        "arm": "base",
+        "world": 1,
+        "smoke": true,
+        "step": 10,
+        "cursor": 640,
+        "stats_sha256": "0323b84b9fd8c42391fe17e8e63f1c71c09245f8de533ba4ecb3b06792031159",
+        "code_sha256": "a1453566b7eaf0fff2a49a9815d5ee9bff9259cabb4bb0d7f8426ef779c6929d",
+        "native_signature_keys": 813,
+        "model_spec_checked": true,
+        "checkpoint_bytes": 39720288009,
+        "rng_files": 1,
+        "peak_allocated_gib": 68.28076696395874,
+        "median_logged_step_s": 4.231089825276285,
+        "action_first_last": [
+          0.3983209729194641,
+          0.47795459628105164
+        ],
+        "trajectory_first_last": [
+          null,
+          null
+        ],
+        "restore_step": 5,
+        "identical_metrics_steps": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "equal_leaves": 5503,
+        "logical_sha256": "902a789f9dbd72c7558786bda5181c60a9f899d02a3856fcb8332f74e7daec56",
+        "continuous_median_s": 4.203443583101034,
+        "continuous_peak_allocated_gib": 68.28442049026489,
+        "accepted": true
+      },
+      "continuous_ready": {
+        "start": 0,
+        "cursor": 0,
+        "world": 1,
+        "arm": "base",
+        "gpu": "NVIDIA H100 80GB HBM3",
+        "native_keys": 813,
+        "model_keys": 813,
+        "optimizer_parameters": 805
+      },
+      "native_probe": {
+        "arm": "human300-base-10",
+        "shape": [
+          50,
+          12
+        ],
+        "rgb_views": 3,
+        "strict": true,
+        "keys": 813,
+        "all_keys_present": true,
+        "all_loaded_values_exact_at_model_dtype": true,
+        "serialized_tied_aliases_exact": [
+          [
+            "policy_model.paligemma_with_expert.paligemma.lm_head.weight",
+            "policy_model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight"
+          ]
+        ],
+        "checkpoint_keys_dropped": 0
+      },
+      "first_grad": 2.737233877182007,
+      "last_grad": 2.763190507888794,
+      "continuous_log_sha256": "916b23521abf5f1b22de763fc998f61b0125bfbe499fafeb7cdc9039555f70c9",
+      "resumed_log_sha256": "45c655ac6835eafb8ab2b908688060e1b20a512b7af4a608992698f3f511172c",
+      "cold_sha256": "f3e85c0d1fbdbc85e075c9494c602626d6547e55b310b15e2e66bcb944933d5f"
+    },
+    "v1": {
+      "cold": {
+        "arm": "v1",
+        "world": 1,
+        "smoke": true,
+        "step": 10,
+        "cursor": 640,
+        "stats_sha256": "0323b84b9fd8c42391fe17e8e63f1c71c09245f8de533ba4ecb3b06792031159",
+        "code_sha256": "a1453566b7eaf0fff2a49a9815d5ee9bff9259cabb4bb0d7f8426ef779c6929d",
+        "native_signature_keys": 813,
+        "model_spec_checked": true,
+        "checkpoint_bytes": 40769520073,
+        "rng_files": 1,
+        "peak_allocated_gib": 70.18644618988037,
+        "median_logged_step_s": 4.481234162114561,
+        "action_first_last": [
+          0.3983209729194641,
+          0.4777217507362366
+        ],
+        "trajectory_first_last": [
+          0.6540599681712963,
+          0.6511765083257299
+        ],
+        "restore_step": 5,
+        "identical_metrics_steps": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "equal_leaves": 5551,
+        "logical_sha256": "748c5db2ee5e503e34d6fbcf2944baea0db54e8f8fb53b4b49a622c4a96f199c",
+        "continuous_median_s": 4.4726720550097525,
+        "continuous_peak_allocated_gib": 70.19438028335571,
+        "accepted": true
+      },
+      "continuous_ready": {
+        "start": 0,
+        "cursor": 0,
+        "world": 1,
+        "arm": "v1",
+        "gpu": "NVIDIA H100 80GB HBM3",
+        "native_keys": 813,
+        "model_keys": 816,
+        "optimizer_parameters": 814
+      },
+      "native_probe": {
+        "arm": "human300-v1-10",
+        "shape": [
+          50,
+          12
+        ],
+        "rgb_views": 3,
+        "strict": true,
+        "keys": 813,
+        "all_keys_present": true,
+        "all_loaded_values_exact_at_model_dtype": true,
+        "serialized_tied_aliases_exact": [
+          [
+            "policy_model.paligemma_with_expert.paligemma.lm_head.weight",
+            "policy_model.paligemma_with_expert.paligemma.model.language_model.embed_tokens.weight"
+          ]
+        ],
+        "checkpoint_keys_dropped": 0
+      },
+      "first_grad": 2.7370505332946777,
+      "last_grad": 2.766537666320801,
+      "continuous_log_sha256": "e7eedd64bc8e601b3e953f4573789030372016f254814eeaf12a9afd4f157868",
+      "resumed_log_sha256": "b62a341ed9f2aa4d1fb357377c1523412a27774d6804a9a99f6e2a27b18044d1",
+      "cold_sha256": "5bf7246fdc87ac570e030ca60204f3692ab308c7487e4fe10163dcff255e0133"
+    }
+  },
+  "eval_dry_run": {
+    "smoke": {
+      "tasks": 2,
+      "episodes_per_task": 2,
+      "gpus": 1
+    },
+    "full": {
+      "tasks": 50,
+      "episodes_per_task": 50,
+      "gpus": 4
+    }
+  }
+}

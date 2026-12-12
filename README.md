@@ -1,5 +1,7 @@
 # robot-experiments
 
+[EXP-011 V1 / Base · Human300 · 8×H100 · Astra 交接与命令](experiments/exp011_v1_human300/README.zh-CN.md)
+
 以实验为单位管理PI0.5 / RoboCasa365的代码、配置、过程与结果。
 
 [EXP-010 RobotOnly Sync 12D · 8 × H100 交接与启动](experiments/exp010_robonly_suffix_70k/README.zh-CN.md)
