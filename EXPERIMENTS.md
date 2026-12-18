@@ -13,6 +13,7 @@
 | EXP-008 | FOCAL-VLA 子任务几何/未来运动蒸馏与语义监督 | `focalvla_robocasa365_8gpu_70k` | 两卡50步工程链路已验证；改为按需视频预取，单H100/B8完整训练A/B平均慢1.84%；全量8卡/global64/70k配方已准备，正式训练待执行 | [训练手册](docs/FOCALVLA_8GPU_TRAINING.zh-CN.md) · [实验记录](experiments/exp008_focalvla/README.zh-CN.md) |
 | EXP-010 | RoboCasa365 300 任务机器人四点后缀联合去噪 | `robonly_suffix_70k` | 单 H100 同卡吞吐 1.585×，冷恢复及 2×2 工程短测通过；正式 8 卡 B8/acc1、70k 步和 2,500 局待执行 | [八卡训练与评测交接](experiments/exp010_robonly_suffix_70k/README.zh-CN.md) |
 | EXP-011 | Human300 瞬时底盘系手臂四点与独立底盘位移监督 | `v1`、`base` | 单卡 10 步工程短测，8×H100 正式训练与 50 任务评测由目标集群执行 | [Astra 交接与命令](experiments/exp011_v1_human300/README.zh-CN.md) |
+| EXP-011 控制分支 | Human300 动作专家逐层残差控制，手臂与底盘解耦监督对比手臂密集监督 | `ours_ELAN4D`、`ELAN4D` | 初版单 H100 短测。独立 75k 配方，目标集群验收八卡训练与 921 键评测 | [75k 训练与评测交接](experiments/exp011_elan4d_human300/README.zh-CN.md) |
 
 历史分数来自旧集群原协议，不是本公开代码在新集群重跑的分数；新的固定场景集合不能直接冒充旧逐场景对照。新评测须记录实际checkpoint/config/source/scene身份和每任务原始结果。
 

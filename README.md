@@ -1,5 +1,7 @@
 # robot-experiments
 
+[Human300 · ours_ELAN4D / ELAN4D · 单机八卡 75k 训练、续跑与评测](experiments/exp011_elan4d_human300/README.zh-CN.md)
+
 [EXP-011 V1 / Base · Human300 · 8×H100 · Astra 交接与命令](experiments/exp011_v1_human300/README.zh-CN.md)
 
 以实验为单位管理PI0.5 / RoboCasa365的代码、配置、过程与结果。

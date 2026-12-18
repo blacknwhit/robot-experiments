@@ -1,0 +1,123 @@
+{
+  "scope": "Upstream single-H100 engineering checks before the portable 75k / distributed launcher change. No eight-GPU throughput or score inferred.",
+  "arms": {
+    "ours_ELAN4D": {
+      "parent_bundle": "62dcd033f44cf4a9b621d15a68e9c6c600353d71b46214c66e09ad9ba4e191cf",
+      "stats": "e3d39bd4cbfbd97567cddd9487a7a3755d27e7e7d7b5405116059f125f2e0fac",
+      "world": 1,
+      "cold": {
+        "continuous_median_s": 4.136835910379887,
+        "continuous_peak_allocated_gib": 68.5976710319519,
+        "verified_resume_ranks": 1,
+        "restore_step": 5,
+        "step": 10,
+        "cursor": 640,
+        "identical_metrics_steps": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "equal_leaves": 7243,
+        "logical_sha256": "6e83cba3c062a9894fa1441ee30b70b9674effe0b4aed0d6a4a3ab5f8e24a92d"
+      },
+      "labels": {
+        "checked": 112,
+        "mm": 0.00011920928955078125,
+        "isolation": {
+          "zero_action_max": 0.0,
+          "open_action_max": 0.03125,
+          "expert_from_geom": 0.0,
+          "vlm_from_geom": 0.0,
+          "invalid_grad": 0.0,
+          "decoder": 0.37028762698173523,
+          "early_control": 0.06521777808666229,
+          "last_control": 0.3629462718963623,
+          "early_action_injection": 0.030181026086211205,
+          "last_action_injection": 0.007978498935699463,
+          "accepted": true,
+          "formal_updates": 0
+        }
+      },
+      "exports": {
+        "raw": {
+          "loaded": 921,
+          "max_diff": 0
+        },
+        "ema": {
+          "loaded": 921,
+          "max_diff": 0
+        }
+      },
+      "deployment": {
+        "keys": 921,
+        "strict": true,
+        "all_keys_present": true,
+        "checkpoint_keys_dropped": 0,
+        "calls": 180,
+        "graph_max": 0.0,
+        "same_noise_replay": 0.0
+      }
+    },
+    "ELAN4D": {
+      "parent_bundle": "bdecdc69a0b8329b0a4d0c4119b67b9c6bd149eeb8f6c99257ac1f932cc39d00",
+      "stats": "e3d39bd4cbfbd97567cddd9487a7a3755d27e7e7d7b5405116059f125f2e0fac",
+      "world": 1,
+      "cold": {
+        "continuous_median_s": 3.9915640875697136,
+        "continuous_peak_allocated_gib": 68.59709310531616,
+        "verified_resume_ranks": 1,
+        "restore_step": 5,
+        "step": 10,
+        "cursor": 640,
+        "identical_metrics_steps": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "equal_leaves": 7215,
+        "logical_sha256": "1bafa51513b0b4f3c06de57607d937b3ef5f006c742743882f61e62a5aba7fa8"
+      },
+      "labels": {
+        "checked": 112,
+        "mm": 0.0,
+        "isolation": {
+          "zero_action_max": 0.0,
+          "open_action_max": 0.03125,
+          "expert_from_geom": 0.0,
+          "vlm_from_geom": 0.0,
+          "invalid_grad": 0.0,
+          "decoder": 1.72015380859375,
+          "early_control": 0.25891730189323425,
+          "last_control": 1.561132788658142,
+          "early_action_injection": 0.030181026086211205,
+          "last_action_injection": 0.007978498935699463,
+          "accepted": true,
+          "formal_updates": 0
+        }
+      },
+      "exports": {
+        "raw": {
+          "loaded": 921,
+          "max_diff": 0
+        },
+        "ema": {
+          "loaded": 921,
+          "max_diff": 0
+        }
+      },
+      "deployment": {
+        "keys": 921,
+        "strict": true,
+        "all_keys_present": true,
+        "checkpoint_keys_dropped": 0,
+        "calls": 180,
+        "graph_max": 0.0,
+        "same_noise_replay": 0.0
+      }
+    }
+  }
+}

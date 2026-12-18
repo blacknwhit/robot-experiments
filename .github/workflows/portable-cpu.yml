@@ -19,6 +19,9 @@ jobs:
             python -m unittest discover -s tests -p "${file##*/}" -v
           done
       - run: bash -n experiments/exp011_v1_human300/train.sh && bash -n experiments/exp011_v1_human300/eval.sh
+      - run: bash -n experiments/exp011_elan4d_human300/train.sh && bash -n experiments/exp011_elan4d_human300/eval.sh
+      - run: python -B -m experiments.exp011_elan4d_human300.preflight
+      - run: sha256sum -c experiments/exp011_elan4d_human300/SHA256SUMS
       - run: python -m unittest discover -s diagnostics -p 'test_*.py' -v
       - run: bash -n scripts/setup_policy.sh && bash -n scripts/setup_sim.sh
       - run: sha256sum -c provenance/source_files.sha256

@@ -1,5 +1,7 @@
 # 公共历史部署参考：PI0.5、Query-FIXED、3D trajectory v2
 
+[EXP-011 控制分支 · ours_ELAN4D / ELAN4D · 8×H100 · 75k 交接与命令](experiments/exp011_elan4d_human300/README.zh-CN.md)
+
 [EXP-011 V1 / Base · Human300 · 8×H100 · Astra 交接与命令](experiments/exp011_v1_human300/README.zh-CN.md)
 
 EXP-010 的资源布局、八卡训练、同配置续训、70k 权重导出和 50 任务评测请见 [RobotOnly Sync 交接手册](experiments/exp010_robonly_suffix_70k/README.zh-CN.md)。
