@@ -213,8 +213,11 @@ class OpenPIPi05(baseframework):
         if init_checkpoint:
             self.load_openpi_weights(init_checkpoint)
         self.change_loss_weight = _cfg_get(pi_cfg, "change_loss_weight", None)
+        change_only = _cfg_get(pi_cfg, "change_only", False)
+        if change_only and self.change_loss_weight is None:
+            raise ValueError("Change-only requires change_loss_weight")
         if self.change_loss_weight is not None:
-            self.policy_model.enable_change_queries()
+            self.policy_model.enable_change_queries(change_only=change_only)
 
     @property
     def policy_metadata(self) -> dict[str, Any]:
@@ -236,6 +239,7 @@ class OpenPIPi05(baseframework):
                 "future_view_keys": list(self.policy_model.foresight.future_view_keys),
                 "teacher_at_inference": False,
                 "decoder_at_inference": False,
+                "change_only": self.policy_model.change_only,
             },
             "training_precision_mode": (
                 "openpi_official_selective_bf16"
@@ -374,20 +378,21 @@ class OpenPIPi05(baseframework):
             from openpi.models_pytorch.foresight import future_loss_terms
             device = actions.device
             valid = torch.as_tensor(np.stack([s["future_valid"] for s in examples]), device=device, dtype=torch.bool)
-            if all("future_features" in s for s in examples):
-                teacher = self.get_future_teacher(device)
-                for s in examples:
-                    if s.get("future_teacher_identity") != teacher.identity:
-                        raise ValueError("Precomputed target identity mismatch")
-                targets = torch.as_tensor(np.stack([s["future_features"] for s in examples]), device=device)
-            else:
-                images = paired_images if paired_images is not None else torch.as_tensor(
-                    np.stack([s["future_images"] for s in examples]), device=device)
-                targets = self.get_future_teacher(device).encode(images, valid)
-            total, count, per_head = future_loss_terms(losses["future_prediction"], targets, valid)
-            result = {"action_loss": losses["action_loss"].mean(), "future_sum": total,
-                      "future_count": count, "future_head_sum": (per_head * valid).sum(0),
-                      "future_head_count": valid.sum(0)}
+            result = {"action_loss": losses["action_loss"].mean()}
+            if not self.policy_model.change_only:
+                if all("future_features" in s for s in examples):
+                    teacher = self.get_future_teacher(device)
+                    for s in examples:
+                        if s.get("future_teacher_identity") != teacher.identity:
+                            raise ValueError("Precomputed target identity mismatch")
+                    targets = torch.as_tensor(np.stack([s["future_features"] for s in examples]), device=device)
+                else:
+                    images = paired_images if paired_images is not None else torch.as_tensor(
+                        np.stack([s["future_images"] for s in examples]), device=device)
+                    targets = self.get_future_teacher(device).encode(images, valid)
+                total, count, per_head = future_loss_terms(losses["future_prediction"], targets, valid)
+                result.update(future_sum=total, future_count=count, future_head_sum=(per_head * valid).sum(0),
+                              future_head_count=valid.sum(0))
             if self.change_loss_weight is not None:
                 from openpi.models_pytorch.foresight import change_images
                 delta, paired = change_images(paired_images, valid)
@@ -489,10 +494,11 @@ class OpenPIPi05(baseframework):
         if self.policy_model.foresight.enabled:
             from omegaconf import OmegaConf
             p = self.policy_model
+            queries = p.change_queries if p.change_only else p.future_queries
             resolved = {
                 "foresight": dataclasses.asdict(p.foresight),
-                "resolved_shapes": {"D": p.future_queries.shape[-1], "Dv": p.foresight_dv,
-                    "grid": list(p.foresight_grid), "queries": list(p.future_queries.shape),
+                "resolved_shapes": {"D": queries.shape[-1], "Dv": p.foresight_dv,
+                    "grid": list(p.foresight_grid), "queries": list(queries.shape),
                     "target": ["B", 2, len(p.foresight.future_view_keys),
                                p.foresight_grid[0] * p.foresight_grid[1], p.foresight_dv]},
                 "visibility": [[1,int(p.foresight.attention_mode == "bidirectional_xq"),0],[1,1,0],[1,1,1]],
@@ -504,5 +510,9 @@ class OpenPIPi05(baseframework):
                 resolved["change_loss_weight"] = self.change_loss_weight
                 resolved["resolved_shapes"]["change_queries"] = list(p.change_queries.shape)
                 resolved["resolved_shapes"]["change_target"] = ["B", 1, 3, 256, p.foresight_dv]
-                resolved["visibility"] = [[1,0,0,0],[1,1,0,0],[1,0,1,0],[1,1,1,1]]
+                if p.change_only:
+                    resolved["change_only"] = True
+                    del resolved["resolved_shapes"]["target"]
+                else:
+                    resolved["visibility"] = [[1,0,0,0],[1,1,0,0],[1,0,1,0],[1,1,1,1]]
             OmegaConf.save(OmegaConf.create(resolved), Path(output_dir) / "resolved_config.yaml")

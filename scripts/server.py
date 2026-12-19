@@ -58,7 +58,8 @@ def main():
                     if model.point_track.temporal_layers != layers or model.point_track.temporal_rope:
                         raise ValueError('Wrong V3 temporal decoder contract')
             elif a.variant=='query_fixed':
-                if tuple(model.future_queries.shape)!=(1,64,2048):raise ValueError('Wrong FIXED queries')
+                queries = model.change_queries if getattr(model, 'change_only', False) else model.future_queries
+                if tuple(queries.shape)!=(1,64,2048):raise ValueError('Wrong FIXED queries')
             self._framework=framework.to(device).eval()
             self._proof={'variant':a.variant,'checkpoint_sha256':sha256(ckpt_path),'config_sha256':sha256(a.config),'strict_full_state':proof}
             if a.inference_backend in ('cuda-graph','cuda-graph-pipeline'):

@@ -217,7 +217,7 @@ class PI0Pytorch(nn.Module):
             cache[key] = torch.tensor(values, dtype=dtype, device=device)
         return cache[key]
 
-    def enable_change_queries(self):
+    def enable_change_queries(self, *, change_only=False):
         """Install G2 only after the original G8 model has been initialized."""
         from openpi.models_pytorch.foresight import FutureDecoder
         fs = self.foresight
@@ -231,6 +231,14 @@ class PI0Pytorch(nn.Module):
             self.change_decoder = FutureDecoder(self.future_queries.shape[-1], self.foresight_dv,
                                                 k=1, v=3, grid=self.foresight_grid)
         self.register_buffer("change_signature", torch.tensor([25, 50, 64, 114], dtype=torch.int64))
+        if change_only:
+            # Match the exact dual-branch initialization and RNG state, then
+            # remove appearance before wrapping, optimizer creation or forward.
+            del self.future_queries, self.future_decoder
+
+    @property
+    def change_only(self):
+        return hasattr(self, "change_queries") and not hasattr(self, "future_queries")
 
     def embed_prefix(
         self, images, img_masks, lang_tokens, lang_masks
@@ -283,8 +291,8 @@ class PI0Pytorch(nn.Module):
 
         if self.foresight.enabled:
             from openpi.models_pytorch.foresight import append_queries
-            queries = self.future_queries
-            if hasattr(self, "change_queries"):
+            queries = self.change_queries if self.change_only else self.future_queries
+            if hasattr(self, "change_queries") and not self.change_only:
                 queries = torch.cat((queries, self.change_queries), dim=1)
             return append_queries(embs, pad_masks, att_masks, queries,
                 bidirectional=self.foresight.attention_mode == "bidirectional_xq")
@@ -401,7 +409,7 @@ class PI0Pytorch(nn.Module):
         position_ids = torch.cumsum(pad_masks, dim=1) - 1
         if hasattr(self, "change_queries"):
             from openpi.models_pytorch.foresight import change_layout
-            change_layout(att_2d_masks, position_ids, prefix_embs.shape[1])
+            change_layout(att_2d_masks, position_ids, prefix_embs.shape[1], change_only=self.change_only)
 
         # Prepare attention masks
         att_2d_masks_4d = self._prepare_attention_masks_4d(att_2d_masks)
@@ -437,12 +445,12 @@ class PI0Pytorch(nn.Module):
             out = {"action_loss": action_loss, "velocity": v_t}
             if self.foresight.enabled:
                 if hasattr(self, "change_queries"):
-                    out["query_hidden"] = prefix_out[:, -128:-64]
                     out["change_prediction"] = self.change_decoder(prefix_out[:, -64:])
-                else:
-                    out["query_hidden"] = prefix_out[:, -self.foresight.num_queries:]
-                if self.foresight.auxiliary_enabled:
-                    out["future_prediction"] = self.future_decoder(out["query_hidden"])
+                if not self.change_only:
+                    end = prefix_out.shape[1] - (64 if hasattr(self, "change_queries") else 0)
+                    out["query_hidden"] = prefix_out[:, end-self.foresight.num_queries:end]
+                    if self.foresight.auxiliary_enabled:
+                        out["future_prediction"] = self.future_decoder(out["query_hidden"])
             return out
         return action_loss
 
@@ -474,7 +482,7 @@ class PI0Pytorch(nn.Module):
         prefix_position_ids = torch.cumsum(prefix_pad_masks, dim=1) - 1
         if hasattr(self, "change_queries"):
             from openpi.models_pytorch.foresight import change_layout
-            change_layout(prefix_att_2d_masks, prefix_position_ids, prefix_embs.shape[1])
+            change_layout(prefix_att_2d_masks, prefix_position_ids, prefix_embs.shape[1], change_only=self.change_only)
 
         # Compute image and language key value cache
         prefix_att_2d_masks_4d = self._prepare_attention_masks_4d(prefix_att_2d_masks)
@@ -535,7 +543,7 @@ class PI0Pytorch(nn.Module):
         full_att_2d_masks = torch.cat([prefix_pad_2d_masks, suffix_att_2d_masks], dim=2)
 
         prefix_offsets = torch.sum(prefix_pad_masks, dim=-1)[:, None]
-        if hasattr(self, "change_queries"):
+        if hasattr(self, "change_queries") and not self.change_only:
             prefix_offsets = prefix_offsets - 64
         position_ids = prefix_offsets + torch.cumsum(suffix_pad_masks, dim=1) - 1
 

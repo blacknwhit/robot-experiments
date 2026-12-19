@@ -79,7 +79,9 @@ def validate_checkpoint(checkpoint, expected_recipe):
     assert ds['train_batch_size'] == 64 and ds['train_micro_batch_size_per_gpu'] == 16
     assert ds['gradient_accumulation_steps'] == 1 and ds['zero_optimization']['stage'] == 2
     sizes = [sum(shape.numel() for shape in group.values()) // 4 for group in model['param_shapes']]
-    assert tuple(model['module']['policy_model.future_queries'].shape) == (1, 64, 2048)
+    query_key = ('policy_model.future_queries' if 'policy_model.future_queries' in model['module']
+                 else 'policy_model.change_queries')
+    assert tuple(model['module'][query_key].shape) == (1, 64, 2048)
     if decay is not None:
         from openpi.models_pytorch.foresight_ema import validate_ema_state
         prefix = 'policy_model.paligemma_with_expert.paligemma.model.vision_tower.'
@@ -102,7 +104,7 @@ def validate_checkpoint(checkpoint, expected_recipe):
         assert {'random_state', 'numpy_random_seed', 'torch_manual_seed', 'torch_cuda_manual_seed'} <= rng.keys()
         assert len(rng['torch_cuda_manual_seed']) == 4
     with safe_open(weights, framework='pt', device='cpu') as f:
-        query = f.get_tensor('policy_model.future_queries')
+        query = f.get_tensor(query_key)
         assert tuple(query.shape) == (1, 64, 2048) and bool(torch.isfinite(query).all())
     return {'step': step, 'checkpoint': str(checkpoint), 'weights': str(weights), 'run': str(run),
             'recipe_sha256': expected_recipe, 'world_size': 4, 'global_batch_size': 64,

@@ -100,13 +100,16 @@ def change_images(images, valid):
     return delta.masked_fill(~mask[..., None, None, None], 0), mask
 
 
-def change_layout(mask, positions, prefix_length):
+def change_layout(mask, positions, prefix_length, *, change_only=False):
     """Split the existing Q block in-place for full training and cached inference.
 
-    Physical order X, appearance, change, action. Keep the original RoPE IDs for
-    X, appearance and action. Reserve the 50 action IDs even in the prefix pass.
+    Physical order X, optional appearance, change, action. Preserve G2 RoPE IDs
+    when removing appearance. No tokens or cache entries occupy the missing IDs.
     """
     split = prefix_length - 64
+    if change_only:
+        positions[:, split:prefix_length] += 114
+        return
     mask[:, split-64:split, split:prefix_length] = False
     mask[:, split:prefix_length, split-64:split] = False
     positions[:, split:prefix_length] += 50

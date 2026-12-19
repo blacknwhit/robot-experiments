@@ -62,7 +62,8 @@ class ForesightTrainer(VLATrainer):
         self.accelerator.print("FORESIGHT_CONFIG", module.policy_model.foresight)
         bidir = module.policy_model.foresight.attention_mode == "bidirectional_xq"
         self._change_weight = module.change_loss_weight
-        if self._change_weight is None:
+        self._change_only = module.policy_model.change_only
+        if self._change_weight is None or self._change_only:
             self.accelerator.print("FORESIGHT_MASK", [[1, int(bidir), 0], [1, 1, 0], [1, 1, 1]])
         else:
             self.accelerator.print("FORESIGHT_MASK", [[1,0,0,0],[1,1,0,0],[1,0,1,0],[1,1,1,1]])
@@ -80,11 +81,12 @@ class ForesightTrainer(VLATrainer):
                     for batch in self._pending_batches:
                         for sample in batch:
                             sample["future_valid"] = np.zeros_like(sample["future_valid"])
-            count = sum(int(np.asarray(sample["future_valid"]).sum())
-                        for batch in self._pending_batches for sample in batch)
-            self._future_global_count = torch.tensor(float(count), device=self.accelerator.device)
-            if dist.is_initialized():
-                dist.all_reduce(self._future_global_count)
+            if not self._change_only:
+                count = sum(int(np.asarray(sample["future_valid"]).sum())
+                            for batch in self._pending_batches for sample in batch)
+                self._future_global_count = torch.tensor(float(count), device=self.accelerator.device)
+                if dist.is_initialized():
+                    dist.all_reduce(self._future_global_count)
             if self._change_weight is not None:
                 # The difference for one camera requires both timestamps. Count
                 # globally before backward, including when this rank has none.
@@ -107,16 +109,20 @@ class ForesightTrainer(VLATrainer):
         with self.accelerator.accumulate(self.model):
             probe = self.completed_steps < 5 or (self.completed_steps + 1) % self.config.trainer.logging_frequency == 0
             if self.accelerator.sync_gradients and probe:
-                query_before = self.accelerator.unwrap_model(self.model).policy_model.future_queries.detach().float().clone()
+                policy = self.accelerator.unwrap_model(self.model).policy_model
+                tracked = policy.change_queries if self._change_only else policy.future_queries
+                query_before = tracked.detach().float().clone()
             context = nullcontext() if pi05_official_precision_enabled(self.config) else torch.autocast("cuda", dtype=torch.bfloat16)
             with context:
                 output = self.model(batch_vla)
                 cfg = self.accelerator.unwrap_model(self.model).policy_model.foresight
-                weight = cfg.weight(self.completed_steps)
-                future = distributed_future_loss(output["future_sum"], self._future_global_count,
-                    world_size=self.accelerator.num_processes,
-                    accumulation_steps=self.accelerator.gradient_accumulation_steps)
-                loss = output["action_loss"] + weight * future
+                loss = output["action_loss"]
+                if not self._change_only:
+                    weight = cfg.weight(self.completed_steps)
+                    future = distributed_future_loss(output["future_sum"], self._future_global_count,
+                        world_size=self.accelerator.num_processes,
+                        accumulation_steps=self.accelerator.gradient_accumulation_steps)
+                    loss = loss + weight * future
                 if self._change_weight is not None:
                     change_weight = self._change_weight * min(1., self.completed_steps / cfg.loss_warmup_optimizer_steps)
                     change = distributed_future_loss(output["change_sum"], self._change_count,
@@ -146,11 +152,13 @@ class ForesightTrainer(VLATrainer):
                     self.ema.update(self.accelerator.unwrap_model(self.model))
                 self.lr_scheduler.step()
             self.optimizer.zero_grad()
-        sums = torch.cat((output["future_head_sum"].detach().flatten(),
-                          output["future_head_count"].detach().flatten().float(),
-                          output["action_loss"].detach().reshape(1))).float()
+        pieces = []
+        if not self._change_only:
+            pieces.extend((output["future_head_sum"].detach().flatten(),
+                           output["future_head_count"].detach().flatten().float()))
         if self._change_weight is not None:
-            sums = torch.cat((sums[:-1], torch.stack((output["change_sum"].detach(), output["change_count"])), sums[-1:]))
+            pieces.append(torch.stack((output["change_sum"].detach(), output["change_count"])))
+        sums = torch.cat([*pieces, output["action_loss"].detach().reshape(1)]).float()
         self._step_sums = sums if self._step_sums is None else self._step_sums + sums
         self._window_model_time += time.perf_counter() - started
         if not self.accelerator.sync_gradients:
@@ -159,32 +167,34 @@ class ForesightTrainer(VLATrainer):
             raise RuntimeError("Accelerate synchronization does not match the prefetched accumulation window")
         if dist.is_initialized():
             dist.all_reduce(self._step_sums)
-        heads = len(cfg.future_offsets) * len(cfg.future_view_keys)
-        numerator, counts = self._step_sums[:heads], self._step_sums[heads:2 * heads]
-        mean = numerator.sum() / counts.sum().clamp_min(1)
         action = self._step_sums[-1] / (self.accelerator.num_processes * self.accelerator.gradient_accumulation_steps)
-        metrics = {"action_dit_loss": action.item(), "future_loss": mean.item(),
-                   "total_loss": (action + weight * mean).item(), "future_weight": weight,
-                   "future_valid_count": counts.sum().item(),
-                   "future_valid_ratio": counts.sum().item() / (self.total_batch_size * heads),
-                   "cuda_peak_gb": torch.cuda.max_memory_allocated() / 1e9}
+        total = action
+        metrics = {"action_dit_loss": action.item(), "cuda_peak_gb": torch.cuda.max_memory_allocated() / 1e9}
+        if not self._change_only:
+            heads = len(cfg.future_offsets) * len(cfg.future_view_keys)
+            numerator, counts = self._step_sums[:heads], self._step_sums[heads:2 * heads]
+            mean = numerator.sum() / counts.sum().clamp_min(1)
+            total = total + weight * mean
+            metrics.update(future_loss=mean.item(), future_weight=weight, future_valid_count=counts.sum().item(),
+                           future_valid_ratio=counts.sum().item() / (self.total_batch_size * heads))
+            for i, value in enumerate(numerator / counts.clamp_min(1)):
+                metrics[f"future/head_{i}"] = value.item()
         if self._change_weight is not None:
             delta_sum, delta_count = self._step_sums[-3:-1]
             change_mean = delta_sum / delta_count.clamp_min(1)
+            total = total + change_weight * change_mean
             metrics.update(change_loss=change_mean.item(), change_weight=change_weight,
-                           change_valid_count=delta_count.item(),
-                           total_loss=(action + weight * mean + change_weight * change_mean).item())
+                           change_valid_count=delta_count.item())
+        metrics["total_loss"] = total.item()
         if cfg.teacher_ema_decay is not None:
             teacher = self.accelerator.unwrap_model(self.model).get_future_teacher(self.accelerator.device)
             metrics.update(teacher_ema_decay=teacher.decay, teacher_updates=teacher.updates)
-        for i, value in enumerate(numerator / counts.clamp_min(1)):
-            metrics[f"future/head_{i}"] = value.item()
         if norm is None and hasattr(self.model, "get_global_grad_norm"):
             norm = self.model.get_global_grad_norm()
         if norm is not None:
             metrics["gradient_norm"] = float(norm)
         if query_before is not None:
-            query = self.accelerator.unwrap_model(self.model).policy_model.future_queries.detach().float()
+            query = tracked.detach().float()
             metrics["query_update_max"] = (query - query_before).abs().max().item()
             metrics["query_weight_norm"] = query.norm().item()
         self._window_model_time = time.perf_counter() - self._window_started

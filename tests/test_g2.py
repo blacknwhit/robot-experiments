@@ -32,10 +32,16 @@ class G2Tests(unittest.TestCase):
                           smoke=smoke, stop=3 if smoke else 70000)
                 ref = render(**kw)
                 new = render(**kw, g2=True)
+                delta = render(**kw, g2_change_only=True)
+                self.assertEqual(delta, render(**kw, g2=True, g2_change_only=True))
+                self.assertIs(delta["framework"]["pi05"].pop("change_only"), True)
+                self.assertEqual(delta, new)
                 self.assertEqual(new["framework"]["pi05"].pop("change_loss_weight"), .05)
                 self.assertEqual(new, ref)
         with self.assertRaises(ValueError):
             render("baseline", "/tmp/home", "example", 8, g2=True)
+        with self.assertRaises(ValueError):
+            render("baseline", "/tmp/home", "example", 8, g2_change_only=True)
 
     def test_signed_differences_and_missing_views(self):
         images = torch.zeros(2, 2, 3, 3, 2, 2)
@@ -55,21 +61,30 @@ class G2Tests(unittest.TestCase):
 
     def test_train_and_cached_visibility_and_positions(self):
         pad = torch.tensor([[1, 0, 1, 1], [1, 1, 1, 1]], dtype=torch.bool)
-        def make(n):
-            valid = torch.cat([pad, torch.ones(2, 128+n, dtype=torch.bool)], 1)
+        def make(n, change_only=False):
+            q = 64 if change_only else 128
+            valid = torch.cat([pad, torch.ones(2, q+n, dtype=torch.bool)], 1)
             ar = torch.zeros_like(valid)
             ar[:, 4] = True
             if n:
-                ar[:, 132] = True
+                ar[:, 4+q] = True
             block = ar.cumsum(1)
             mask = (block[:, None, :] <= block[:, :, None]) & valid[:, :, None] & valid[:, None, :]
             pos = valid.cumsum(1)-1
-            fs.change_layout(mask, pos, 132)
+            fs.change_layout(mask, pos, 4+q, change_only=change_only)
             return mask, pos
         mask, pos = make(50)
         cached, ids = make(0)
         self.assertTrue(torch.equal(mask[:, :132, :132], cached))
         self.assertTrue(torch.equal(pos[:, :132], ids))
+        # Deleting the appearance group must preserve every other edge and
+        # position, both on a full training pass and on cache construction.
+        for n in (0, 50):
+            dual, dual_pos = make(n)
+            only, only_pos = make(n, change_only=True)
+            keep = torch.cat([torch.arange(4), torch.arange(68, 132+n)])
+            self.assertTrue(torch.equal(only, dual[:, keep][:, :, keep]))
+            self.assertTrue(torch.equal(only_pos, dual_pos[:, keep]))
         for i, n in enumerate([3, 4]):
             self.assertTrue(torch.equal(pos[i, 4:68], n+torch.arange(64)))
             self.assertTrue(torch.equal(pos[i, 68:132], n+114+torch.arange(64)))
