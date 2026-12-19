@@ -93,6 +93,26 @@ def append_queries(x, pad, ar, queries, *, bidirectional=False):
     return torch.cat((x, q), 1), torch.cat((pad, q_pad), 1), torch.cat((ar, q_ar), 1)
 
 
+def change_images(images, valid):
+    """Post-augmentation RGB in [-1,1]. One signed difference per camera, no extra frames."""
+    mask = valid[:, :1] & valid[:, 1:2]
+    delta = (images[:, 1:2].float() - images[:, :1].float()) * 0.5
+    return delta.masked_fill(~mask[..., None, None, None], 0), mask
+
+
+def change_layout(mask, positions, prefix_length):
+    """Split the existing Q block in-place for full training and cached inference.
+
+    Physical order X, appearance, change, action. Keep the original RoPE IDs for
+    X, appearance and action. Reserve the 50 action IDs even in the prefix pass.
+    """
+    split = prefix_length - 64
+    mask[:, split-64:split, split:prefix_length] = False
+    mask[:, split:prefix_length, split-64:split] = False
+    positions[:, split:prefix_length] += 50
+    positions[:, prefix_length:] -= 64
+
+
 class FutureDecoder(nn.Module):
     def __init__(self, d, dv, k=2, v=3, grid=(16, 16)):
         super().__init__()

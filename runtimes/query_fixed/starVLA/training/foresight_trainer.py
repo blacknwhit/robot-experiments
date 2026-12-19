@@ -42,7 +42,7 @@ class ForesightTrainer(VLATrainer):
     def prepare_training(self):
         ids = {id(p) for g in self.optimizer.param_groups for p in g["params"]}
         required = {name: p for name, p in self.model.named_parameters()
-                    if "future_queries" in name or "future_decoder" in name}
+                    if any(key in name for key in ("future_queries", "future_decoder", "change_queries", "change_decoder"))}
         assert required and all(id(p) in ids for p in required.values())
         super().prepare_training()
         module = self.accelerator.unwrap_model(self.model)
@@ -61,7 +61,11 @@ class ForesightTrainer(VLATrainer):
         self.accelerator.print("FORESIGHT_TEACHER", teacher.identity)
         self.accelerator.print("FORESIGHT_CONFIG", module.policy_model.foresight)
         bidir = module.policy_model.foresight.attention_mode == "bidirectional_xq"
-        self.accelerator.print("FORESIGHT_MASK", [[1, int(bidir), 0], [1, 1, 0], [1, 1, 1]])
+        self._change_weight = module.change_loss_weight
+        if self._change_weight is None:
+            self.accelerator.print("FORESIGHT_MASK", [[1, int(bidir), 0], [1, 1, 0], [1, 1, 1]])
+        else:
+            self.accelerator.print("FORESIGHT_MASK", [[1,0,0,0],[1,1,0,0],[1,0,1,0],[1,1,1,1]])
 
     def _get_next_batch(self):
         if not hasattr(self, "_pending_batches"):
@@ -81,6 +85,14 @@ class ForesightTrainer(VLATrainer):
             self._future_global_count = torch.tensor(float(count), device=self.accelerator.device)
             if dist.is_initialized():
                 dist.all_reduce(self._future_global_count)
+            if self._change_weight is not None:
+                # The difference for one camera requires both timestamps. Count
+                # globally before backward, including when this rank has none.
+                paired = sum(int(np.asarray(sample["future_valid"], dtype=bool).all(axis=0).sum())
+                             for batch in self._pending_batches for sample in batch)
+                self._change_count = torch.tensor(float(paired), device=self.accelerator.device)
+                if dist.is_initialized():
+                    dist.all_reduce(self._change_count)
             self._step_sums = None
             self._window_data_time = time.perf_counter() - start
             self._window_model_time = 0.
@@ -105,6 +117,12 @@ class ForesightTrainer(VLATrainer):
                     world_size=self.accelerator.num_processes,
                     accumulation_steps=self.accelerator.gradient_accumulation_steps)
                 loss = output["action_loss"] + weight * future
+                if self._change_weight is not None:
+                    change_weight = self._change_weight * min(1., self.completed_steps / cfg.loss_warmup_optimizer_steps)
+                    change = distributed_future_loss(output["change_sum"], self._change_count,
+                        world_size=self.accelerator.num_processes,
+                        accumulation_steps=self.accelerator.gradient_accumulation_steps)
+                    loss = loss + change_weight * change
             finite = torch.isfinite(loss.detach()).all().int()
             if dist.is_initialized():
                 dist.all_reduce(finite, op=dist.ReduceOp.MIN)
@@ -131,6 +149,8 @@ class ForesightTrainer(VLATrainer):
         sums = torch.cat((output["future_head_sum"].detach().flatten(),
                           output["future_head_count"].detach().flatten().float(),
                           output["action_loss"].detach().reshape(1))).float()
+        if self._change_weight is not None:
+            sums = torch.cat((sums[:-1], torch.stack((output["change_sum"].detach(), output["change_count"])), sums[-1:]))
         self._step_sums = sums if self._step_sums is None else self._step_sums + sums
         self._window_model_time += time.perf_counter() - started
         if not self.accelerator.sync_gradients:
@@ -148,6 +168,12 @@ class ForesightTrainer(VLATrainer):
                    "future_valid_count": counts.sum().item(),
                    "future_valid_ratio": counts.sum().item() / (self.total_batch_size * heads),
                    "cuda_peak_gb": torch.cuda.max_memory_allocated() / 1e9}
+        if self._change_weight is not None:
+            delta_sum, delta_count = self._step_sums[-3:-1]
+            change_mean = delta_sum / delta_count.clamp_min(1)
+            metrics.update(change_loss=change_mean.item(), change_weight=change_weight,
+                           change_valid_count=delta_count.item(),
+                           total_loss=(action + weight * mean + change_weight * change_mean).item())
         if cfg.teacher_ema_decay is not None:
             teacher = self.accelerator.unwrap_model(self.model).get_future_teacher(self.accelerator.device)
             metrics.update(teacher_ema_decay=teacher.decay, teacher_updates=teacher.updates)

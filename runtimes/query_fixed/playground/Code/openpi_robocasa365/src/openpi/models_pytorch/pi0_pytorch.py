@@ -217,6 +217,21 @@ class PI0Pytorch(nn.Module):
             cache[key] = torch.tensor(values, dtype=dtype, device=device)
         return cache[key]
 
+    def enable_change_queries(self):
+        """Install G2 only after the original G8 model has been initialized."""
+        from openpi.models_pytorch.foresight import FutureDecoder
+        fs = self.foresight
+        if not (fs.enabled and fs.auxiliary_enabled and fs.attention_mode == "x_to_q_then_action"
+                and fs.future_offsets == (25, 50) and len(fs.future_view_keys) == 3
+                and fs.augmentation == "official_pytorch_temporal_sync_v1"
+                and fs.teacher_ema_decay == 1.0 and self.config.action_horizon == 50):
+            raise ValueError("G2 requires the G8-FIXED time, camera and teacher contract")
+        with torch.random.fork_rng(devices=[]):
+            self.change_queries = nn.Parameter(torch.randn_like(self.future_queries) * fs.query_init_std)
+            self.change_decoder = FutureDecoder(self.future_queries.shape[-1], self.foresight_dv,
+                                                k=1, v=3, grid=self.foresight_grid)
+        self.register_buffer("change_signature", torch.tensor([25, 50, 64, 114], dtype=torch.int64))
+
     def embed_prefix(
         self, images, img_masks, lang_tokens, lang_masks
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
@@ -268,7 +283,10 @@ class PI0Pytorch(nn.Module):
 
         if self.foresight.enabled:
             from openpi.models_pytorch.foresight import append_queries
-            return append_queries(embs, pad_masks, att_masks, self.future_queries,
+            queries = self.future_queries
+            if hasattr(self, "change_queries"):
+                queries = torch.cat((queries, self.change_queries), dim=1)
+            return append_queries(embs, pad_masks, att_masks, queries,
                 bidirectional=self.foresight.attention_mode == "bidirectional_xq")
         return embs, pad_masks, att_masks
 
@@ -381,6 +399,9 @@ class PI0Pytorch(nn.Module):
 
         att_2d_masks = make_att_2d_masks(pad_masks, att_masks)
         position_ids = torch.cumsum(pad_masks, dim=1) - 1
+        if hasattr(self, "change_queries"):
+            from openpi.models_pytorch.foresight import change_layout
+            change_layout(att_2d_masks, position_ids, prefix_embs.shape[1])
 
         # Prepare attention masks
         att_2d_masks_4d = self._prepare_attention_masks_4d(att_2d_masks)
@@ -415,7 +436,11 @@ class PI0Pytorch(nn.Module):
         if return_components:
             out = {"action_loss": action_loss, "velocity": v_t}
             if self.foresight.enabled:
-                out["query_hidden"] = prefix_out[:, -self.foresight.num_queries:]
+                if hasattr(self, "change_queries"):
+                    out["query_hidden"] = prefix_out[:, -128:-64]
+                    out["change_prediction"] = self.change_decoder(prefix_out[:, -64:])
+                else:
+                    out["query_hidden"] = prefix_out[:, -self.foresight.num_queries:]
                 if self.foresight.auxiliary_enabled:
                     out["future_prediction"] = self.future_decoder(out["query_hidden"])
             return out
@@ -424,6 +449,10 @@ class PI0Pytorch(nn.Module):
     def _load_from_state_dict(self, state_dict, prefix, local_metadata, strict,
                               missing_keys, unexpected_keys, error_msgs):
         signature = state_dict.get(prefix + "foresight_signature")
+        change = state_dict.get(prefix + "change_signature")
+        if change is not None and (not hasattr(self, "change_signature") or
+                                   not torch.equal(change.cpu(), self.change_signature.cpu())):
+            error_msgs.append("G2 change target or layout differs")
         if signature is not None and self.foresight.enabled:
             if not torch.equal(signature.cpu(), self.foresight_signature.cpu()):
                 error_msgs.append("Foresight checkpoint configuration mismatch (offset/camera/mask/shape)")
@@ -443,6 +472,9 @@ class PI0Pytorch(nn.Module):
         prefix_embs, prefix_pad_masks, prefix_att_masks = self.embed_prefix(images, img_masks, lang_tokens, lang_masks)
         prefix_att_2d_masks = make_att_2d_masks(prefix_pad_masks, prefix_att_masks)
         prefix_position_ids = torch.cumsum(prefix_pad_masks, dim=1) - 1
+        if hasattr(self, "change_queries"):
+            from openpi.models_pytorch.foresight import change_layout
+            change_layout(prefix_att_2d_masks, prefix_position_ids, prefix_embs.shape[1])
 
         # Compute image and language key value cache
         prefix_att_2d_masks_4d = self._prepare_attention_masks_4d(prefix_att_2d_masks)
@@ -503,6 +535,8 @@ class PI0Pytorch(nn.Module):
         full_att_2d_masks = torch.cat([prefix_pad_2d_masks, suffix_att_2d_masks], dim=2)
 
         prefix_offsets = torch.sum(prefix_pad_masks, dim=-1)[:, None]
+        if hasattr(self, "change_queries"):
+            prefix_offsets = prefix_offsets - 64
         position_ids = prefix_offsets + torch.cumsum(suffix_pad_masks, dim=1) - 1
 
         # Prepare attention masks

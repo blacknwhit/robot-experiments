@@ -172,7 +172,7 @@ def setup_optimizer_and_scheduler(model, cfg) -> Tuple[torch.optim.Optimizer, to
         for group in param_groups:
             for no_decay in (False, True):
                 params = [p for p in group["params"] if p.requires_grad and
-                          (p.ndim < 2 or names[id(p)].endswith("future_queries")) == no_decay]
+                          (p.ndim < 2 or names[id(p)].endswith(("future_queries", "change_queries"))) == no_decay]
                 if params:
                     split_groups.append({**group, "params": params,
                         "name": group["name"] + ("_no_decay" if no_decay else "_decay"),

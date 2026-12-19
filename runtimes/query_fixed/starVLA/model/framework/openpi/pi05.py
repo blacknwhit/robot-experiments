@@ -212,6 +212,9 @@ class OpenPIPi05(baseframework):
         init_checkpoint = _cfg_get(pi_cfg, "init_checkpoint")
         if init_checkpoint:
             self.load_openpi_weights(init_checkpoint)
+        self.change_loss_weight = _cfg_get(pi_cfg, "change_loss_weight", None)
+        if self.change_loss_weight is not None:
+            self.policy_model.enable_change_queries()
 
     @property
     def policy_metadata(self) -> dict[str, Any]:
@@ -382,9 +385,16 @@ class OpenPIPi05(baseframework):
                     np.stack([s["future_images"] for s in examples]), device=device)
                 targets = self.get_future_teacher(device).encode(images, valid)
             total, count, per_head = future_loss_terms(losses["future_prediction"], targets, valid)
-            return {"action_loss": losses["action_loss"].mean(), "future_sum": total,
-                    "future_count": count, "future_head_sum": (per_head * valid).sum(0),
-                    "future_head_count": valid.sum(0)}
+            result = {"action_loss": losses["action_loss"].mean(), "future_sum": total,
+                      "future_count": count, "future_head_sum": (per_head * valid).sum(0),
+                      "future_head_count": valid.sum(0)}
+            if self.change_loss_weight is not None:
+                from openpi.models_pytorch.foresight import change_images
+                delta, paired = change_images(paired_images, valid)
+                features = self.get_future_teacher(device).encode(delta, paired)
+                change_sum, change_count, _ = future_loss_terms(losses["change_prediction"], features, paired)
+                result.update(change_sum=change_sum, change_count=change_count)
+            return result
         if isinstance(losses, (list, tuple)):
             losses = torch.stack(list(losses))
         return {"action_loss": losses.mean()}
@@ -479,7 +489,7 @@ class OpenPIPi05(baseframework):
         if self.policy_model.foresight.enabled:
             from omegaconf import OmegaConf
             p = self.policy_model
-            OmegaConf.save(OmegaConf.create({
+            resolved = {
                 "foresight": dataclasses.asdict(p.foresight),
                 "resolved_shapes": {"D": p.future_queries.shape[-1], "Dv": p.foresight_dv,
                     "grid": list(p.foresight_grid), "queries": list(p.future_queries.shape),
@@ -489,4 +499,10 @@ class OpenPIPi05(baseframework):
                 "initial_checkpoint": self.initial_checkpoint,
                 "preprocessing": (p.foresight.augmentation if p.foresight.augmentation != "deterministic"
                                   else "openpi_resize_with_pad_rgb_224_minus1_plus1_v1"),
-            }), Path(output_dir) / "resolved_config.yaml")
+            }
+            if self.change_loss_weight is not None:
+                resolved["change_loss_weight"] = self.change_loss_weight
+                resolved["resolved_shapes"]["change_queries"] = list(p.change_queries.shape)
+                resolved["resolved_shapes"]["change_target"] = ["B", 1, 3, 256, p.foresight_dv]
+                resolved["visibility"] = [[1,0,0,0],[1,1,0,0],[1,0,1,0],[1,1,1,1]]
+            OmegaConf.save(OmegaConf.create(resolved), Path(output_dir) / "resolved_config.yaml")

@@ -2,6 +2,8 @@
 
 [返回实验总览](../../EXPERIMENTS.md)
 
+可选扩展 [G2 双组 Query 训练与恢复](G2.zh-CN.md) 在保留原六图目标的同时，预测三视角的有符号 RGB 差分特征。只有显式传入 `--g2` 才开启。
+
 ## 实验定义
 
 比较在PI0.5中插入Query并加入固定教师未来视觉表征监督的效果。配置`query_fixed`，源码`runtimes/query_fixed/`，模板[query_fixed.yaml](../../configs/query_fixed.yaml)。历史实现使用64个Query、G8采样和固定初始教师；本实验不是50 Query的3D点预测方法。

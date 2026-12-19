@@ -6,7 +6,9 @@ from common import ROOT, VARIANTS, POSITION_VARIANTS, runtime, sha256
 from pri4r_profiles import PROFILES,load_profile
 
 def render(variant, home, run_id, world, stop=70000, smoke=False, engineering=False, formal=False,
-           experiment_root=None, training_profile=None):
+           experiment_root=None, training_profile=None, g2=False):
+    if g2 and variant != 'query_fixed':
+        raise ValueError('--g2 is only available for query_fixed')
     profile=load_profile(training_profile) if training_profile is not None else None
     if profile and (variant!='pri4r_paper' or not formal or smoke or engineering
                     or world!=profile['world_size'] or stop!=profile['stop_after_steps']):
@@ -44,6 +46,8 @@ def render(variant, home, run_id, world, stop=70000, smoke=False, engineering=Fa
     for key,val in replacements.items():text=text.replace('${'+key+'}',str(val))
     if '${' in text:raise ValueError('Unresolved template variable')
     c=yaml.safe_load(text)
+    if g2:
+        c['framework']['pi05']['change_loss_weight'] = 0.05
     c['datasets']['vla_data']['per_device_batch_size']=(128 if variant == 'pri4r_paper' else 64)//world
     c['trainer']['stop_after_steps']=stop
     if smoke:c['trainer'].update(save_interval=1,logging_frequency=1)
@@ -92,8 +96,9 @@ def main():
                    help='Versioned 8-GPU/acc1/70k recipe: current B8/global64 or historical B16/global128')
     p.add_argument('--experiment-root', type=Path,
                    help='V3/Pri4R outputs only; --home still supplies existing data, base, GT and caches')
+    p.add_argument('--g2',action='store_true',help='Add the signed RGB-change queries to query_fixed')
     a=p.parse_args();c=render(a.variant,a.home,a.run_id,a.gpus,a.stop,a.smoke,a.engineering,a.formal,
-                            experiment_root=a.experiment_root,training_profile=a.training_profile)
+                            experiment_root=a.experiment_root,training_profile=a.training_profile,g2=a.g2)
     if a.out.exists():raise FileExistsError('Refusing to overwrite an existing resolved recipe')
     a.out.parent.mkdir(parents=True,exist_ok=True);a.out.write_text(yaml.safe_dump(c,sort_keys=False))
     print(a.out.resolve())
