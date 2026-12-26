@@ -1,0 +1,25 @@
+{
+  "repo": "https://github.com/RoboChallenge/openpi.git",
+  "commit": "dd5c5ca93ce229017477a75fdda9f16654ab91ef",
+  "files": {
+    "TABLE30_G2.zh-CN.md": "6656e75992aed063f68e231092736aeae71207c6d562c78bbfce8a8e2bb17402",
+    "scripts/check_table30.py": "5706216fb427ebd7b7eca8e2e30203459bda115bb0a1d8f8e886e59fb990d40a",
+    "scripts/prepare_table30.py": "13a57402a9acfe70f4cd1fe45f841bc783654ecd81afcb4e0938632369e6f80c",
+    "scripts/train_table30.py": "ad28f7ac5ec1bccc1bfd4b32fd9059c6b71bb5a0b462bce0ffc642dfb9e0b9a2",
+    "src/openpi_rtc/models/foresight.py": "560c319be32df993155ffcbd7bcfe5c6be65659479fce671f571cd1ddd623e08",
+    "src/openpi_rtc/models/model.py": "e665bb5198c7f70460e188c6715701fe54c3e4ea2ca5cf9b9166b46284808262",
+    "src/openpi_rtc/models/pi0.py": "94a46560ab7281a00e3ae6c089feb10827788af5cf39c4786f376bc089fa4d5e",
+    "src/openpi_rtc/models/pi0_config.py": "a223afa4cd87264edde3e4ea1545663a75c1264f92d35045a3d817e81cfac160",
+    "src/openpi_rtc/shared/download.py": "2ea9adc2c5563bc8b18654b2cfbcb1d7f2abe59b77714a06270b14cab4ad73fe",
+    "src/openpi_rtc/training/checkpoints.py": "dc0b1d083703c3673f5725242ca51a551a68a67393531647e5d750d106a05d86",
+    "src/openpi_rtc/training/config.py": "91f6e2ba5e84d612e4b1b2ad501d1b3eef81c35e6cbaa1e022e6ec98e183e6b0",
+    "src/openpi_rtc/training/table30_data.py": "cefe82ef21f2d5d628706f61588da626f8c3e6606144befdd4573274cd6b2ab5",
+    "src/openpi_rtc/training/utils.py": "794e3a34944f8f617f9759726b461cd6dff89f70d57cfde90bfe9230d1051d9c",
+    "src/openpi_rtc/training/weight_loaders.py": "fb2b11ac94ed5271dacb879cd2b35c178d83bfdfa47dee25ebf2ca3dfc6319ed",
+    "tests/table30_cold_equal.py": "6d86271d6c084b299faf403f0d2a499b30dd6f04d4aa3e6f4ec3c590723922cc",
+    "tests/table30_gpu_parity.py": "ae689f156f2d6d51529a955b7246d2b93b591fe483db8046a370bebb1f2ba8fe",
+    "tests/table30_parity.py": "f78718ab02646637eb1a99f8ba13c7d4389d138c6f829e864cf81a13386db871",
+    "tests/test_table30.py": "3f741850356f4c0533e1093778f0db4474cf64276c765057a5011d21e03b6283",
+    "src/openpi/training/sharding.py": "c90dc3677ea794629e7b6807252eb562558931077461bf3fab48a48df50e56cb"
+  }
+}

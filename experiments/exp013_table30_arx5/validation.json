@@ -1,0 +1,334 @@
+{
+  "commit": "657a0b8d0560e910c370907ee568ca5de77c29b3",
+  "platform": "H100 80GB, JAX 0.5.3, Flax 0.10.2",
+  "batch": 1,
+  "rtc_copies": 5,
+  "inputs": {
+    "views": [
+      "cam_global",
+      "cam_arm",
+      "cam_side"
+    ],
+    "fps": 30,
+    "action": "future_measured_q_1_to_50",
+    "episodes": [
+      {
+        "key": "hang_the_cup/episode_sdk",
+        "train": true,
+        "prompt": "Hang the cup on the rack.",
+        "frames": 738,
+        "robot_id": "rc_arx5_5",
+        "max_state_gap_ms": 118.78204345703125,
+        "max_clock_drift_ms": 342.33473141988213
+      },
+      {
+        "key": "turn_on_the_light_switch/episode_000188",
+        "train": true,
+        "prompt": "Turn on the lamp.",
+        "frames": 322,
+        "robot_id": "rc_arx5_5",
+        "max_state_gap_ms": 147.01581001281738,
+        "max_clock_drift_ms": 181.65753682454434
+      }
+    ]
+  },
+  "formal_updates": 0,
+  "real_robot": false,
+  "variants": {
+    "both": {
+      "steps": [
+        {
+          "step": 1,
+          "next_slot": 1,
+          "action_loss": 0.3820289969444275,
+          "appearance_loss": 0.9917015433311462,
+          "appearance_query_grad": 100.33333587646484,
+          "appearance_valid": 6.0,
+          "appearance_weight": 0.0,
+          "change_loss": 0.9970282316207886,
+          "change_query_grad": 35.037132263183594,
+          "change_valid": 3.0,
+          "change_weight": 0.0,
+          "grad_norm": 138.9335479736328,
+          "loss": 0.3820289969444275
+        },
+        {
+          "step": 2,
+          "next_slot": 2,
+          "action_loss": 0.24855972826480865,
+          "appearance_loss": 0.9917982816696167,
+          "appearance_query_grad": 20.2180118560791,
+          "appearance_valid": 6.0,
+          "appearance_weight": 0.00010000000474974513,
+          "change_loss": 1.000380516052246,
+          "change_query_grad": 15.232422828674316,
+          "change_valid": 3.0,
+          "change_weight": 5.0000002374872565e-05,
+          "grad_norm": 33.02919006347656,
+          "loss": 0.24870893359184265
+        }
+      ],
+      "seconds": [
+        56.2426,
+        56.5404
+      ],
+      "loaded": {
+        "loaded": "cvpr_multitask_arx5_rtc_appearance_change",
+        "branches": [
+          "appearance",
+          "change"
+        ],
+        "shape": [
+          50,
+          7
+        ],
+        "first30": [
+          30,
+          7
+        ],
+        "step": 2,
+        "leaves": 81
+      },
+      "step_2_interval_s": 0.2978
+    },
+    "base": {
+      "steps": [
+        {
+          "step": 1,
+          "next_slot": 1,
+          "action_loss": 0.05329275131225586,
+          "grad_norm": 1.4856122732162476,
+          "loss": 0.05329275131225586
+        },
+        {
+          "step": 2,
+          "next_slot": 2,
+          "action_loss": 0.054788053035736084,
+          "grad_norm": 0.8920577168464661,
+          "loss": 0.054788053035736084
+        }
+      ],
+      "seconds": [
+        173.6187,
+        173.8634
+      ],
+      "loaded": {
+        "loaded": "cvpr_multitask_arx5_rtc",
+        "branches": [],
+        "shape": [
+          50,
+          7
+        ],
+        "first30": [
+          30,
+          7
+        ],
+        "step": 2,
+        "leaves": 53
+      },
+      "step_2_interval_s": 0.2447
+    },
+    "change": {
+      "steps": [
+        {
+          "step": 1,
+          "next_slot": 1,
+          "action_loss": 0.211431086063385,
+          "change_loss": 0.9970412254333496,
+          "change_query_grad": 29.34113883972168,
+          "change_valid": 3.0,
+          "change_weight": 0.0,
+          "grad_norm": 37.618106842041016,
+          "loss": 0.211431086063385
+        },
+        {
+          "step": 2,
+          "next_slot": 2,
+          "action_loss": 0.16211435198783875,
+          "change_loss": 1.000347375869751,
+          "change_query_grad": 18.642589569091797,
+          "change_valid": 3.0,
+          "change_weight": 5.0000002374872565e-05,
+          "grad_norm": 24.50836944580078,
+          "loss": 0.1621643751859665
+        }
+      ],
+      "seconds": [
+        315.7333,
+        315.9981
+      ],
+      "loaded": {
+        "loaded": "cvpr_multitask_arx5_rtc_change",
+        "branches": [
+          "change"
+        ],
+        "shape": [
+          50,
+          7
+        ],
+        "first30": [
+          30,
+          7
+        ],
+        "step": 2,
+        "leaves": 64
+      },
+      "step_2_interval_s": 0.2648
+    },
+    "appearance": {
+      "steps": [
+        {
+          "step": 1,
+          "next_slot": 1,
+          "action_loss": 0.27191033959388733,
+          "appearance_loss": 0.9917322397232056,
+          "appearance_query_grad": 74.74666595458984,
+          "appearance_valid": 6.0,
+          "appearance_weight": 0.0,
+          "grad_norm": 95.92904663085938,
+          "loss": 0.27191033959388733
+        },
+        {
+          "step": 2,
+          "next_slot": 2,
+          "action_loss": 0.16840648651123047,
+          "appearance_loss": 0.9918317198753357,
+          "appearance_query_grad": 73.07027435302734,
+          "appearance_valid": 6.0,
+          "appearance_weight": 0.00010000000474974513,
+          "grad_norm": 91.56062316894531,
+          "loss": 0.16850566864013672
+        }
+      ],
+      "seconds": [
+        438.8897,
+        439.1725
+      ],
+      "loaded": {
+        "loaded": "cvpr_multitask_arx5_rtc_appearance",
+        "branches": [
+          "appearance"
+        ],
+        "shape": [
+          50,
+          7
+        ],
+        "first30": [
+          30,
+          7
+        ],
+        "step": 2,
+        "leaves": 70
+      },
+      "step_2_interval_s": 0.2828
+    }
+  },
+  "parity": {
+    "rtc_flow_max": 0.0,
+    "cached10_max": 0.0,
+    "actions_to_queries_max": 0.0,
+    "appearance": {
+      "own_query_max": 112.75,
+      "other_query_max": 0.0,
+      "action_first30x7_max": 0.8049141764640808
+    },
+    "change": {
+      "own_query_max": 107.375,
+      "other_query_max": 0.0,
+      "action_first30x7_max": 0.49721822142601013
+    }
+  },
+  "peaks_mib": {
+    "dual2": 70145,
+    "variants": 70145,
+    "cold": 70145,
+    "detref": 70141,
+    "detcold": 70145
+  },
+  "replay": {
+    "cold": {
+      "equal_metrics": true,
+      "step3": {
+        "step": 3,
+        "next_slot": 3,
+        "action_loss": 0.3498353362083435,
+        "appearance_loss": 0.9940991401672363,
+        "appearance_query_grad": 67.16627502441406,
+        "appearance_valid": 6.0,
+        "appearance_weight": 0.00020000000949949026,
+        "change_loss": 0.993647038936615,
+        "change_query_grad": 20.04372787475586,
+        "change_valid": 3.0,
+        "change_weight": 0.00010000000474974513,
+        "grad_norm": 91.5268783569336,
+        "loss": 0.3501335084438324
+      },
+      "mismatches": {
+        "n": 269,
+        "differ": [
+          {
+            "key": "['opt_state'][1][0]['mu']['PaliGemma']['llm']['embedder']['input_embedding']['value']",
+            "shape": [
+              257152,
+              2048
+            ],
+            "dtype": "float32",
+            "count": 20060,
+            "maxdiff": 2.9103830456733704e-11,
+            "l2ratio": 8.249958071470177e-08
+          },
+          {
+            "key": "['opt_state'][1][0]['nu']['PaliGemma']['llm']['embedder']['input_embedding']['value']",
+            "shape": [
+              257152,
+              2048
+            ],
+            "dtype": "float32",
+            "count": 23831,
+            "maxdiff": 5.684341886080802e-14,
+            "l2ratio": 1.4554554123386183e-07
+          }
+        ],
+        "teacher_equal": 23
+      }
+    },
+    "detcold": {
+      "equal_metrics": true,
+      "step3": {
+        "step": 3,
+        "next_slot": 3,
+        "action_loss": 0.3498353362083435,
+        "appearance_loss": 0.9940991401672363,
+        "appearance_query_grad": 67.16627502441406,
+        "appearance_valid": 6.0,
+        "appearance_weight": 0.00020000000949949026,
+        "change_loss": 0.993647038936615,
+        "change_query_grad": 20.04372787475586,
+        "change_valid": 3.0,
+        "change_weight": 0.00010000000474974513,
+        "grad_norm": 91.5268783569336,
+        "loss": 0.3501335084438324
+      },
+      "exact": {
+        "params": {
+          "equal": 81,
+          "bytes": 13533367876
+        },
+        "train_state": {
+          "equal": 269,
+          "bytes": 42259318424
+        },
+        "teacher": {
+          "equal": 23,
+          "bytes": 1659214784
+        }
+      }
+    }
+  },
+  "notes": [
+    "Short tests with two recordings only",
+    "BFC allocator failed on first update, switched to platform allocator",
+    "detref and detcold also use --xla_gpu_exclude_nondeterministic_ops=true"
+  ],
+  "commit_description": "Local port tree tested on one H100. The release adds documentation, runner and parity tests."
+}

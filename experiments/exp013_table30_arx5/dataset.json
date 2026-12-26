@@ -1,0 +1,230 @@
+{
+  "dataset": "RoboChallenge/Table30v2",
+  "revision": "c58ad2cc76ce722ea54de51f9fae03012a698f47",
+  "tasks": {
+    "arrange_flowers": [
+      {
+        "file": "arrange_flowers.tar.part-0000",
+        "bytes": 10737418240,
+        "sha256": "04b9f6281f7becbec68963bc7af090f944e10f25b6ae911aef60e28d9f81c601"
+      },
+      {
+        "file": "arrange_flowers.tar.part-0001",
+        "bytes": 10737418240,
+        "sha256": "f6117fd605a0fd65fdaa2650199ebb5efb99a5b8b27b8c4ff718a6069e785d84"
+      },
+      {
+        "file": "arrange_flowers.tar.part-0002",
+        "bytes": 10737418240,
+        "sha256": "4bd3d220e8da4c760df5f399281f0f8f256d6065040f3aa6768498267a273a42"
+      },
+      {
+        "file": "arrange_flowers.tar.part-0003",
+        "bytes": 10737418240,
+        "sha256": "0ce8e9d25864b796a06d1527fd6d9bc4b40895ccea7eecf9dbe69c600ba8ae13"
+      },
+      {
+        "file": "arrange_flowers.tar.part-0004",
+        "bytes": 10737418240,
+        "sha256": "c2f67cd8b459655f730bebca5a861ca16da55531478d4e0eee97f791d98b0554"
+      },
+      {
+        "file": "arrange_flowers.tar.part-0005",
+        "bytes": 10737418240,
+        "sha256": "49c4a03520e57d0b398739c9b2dd5afc86979b7d234c51a91d9ab32f9ede4ed3"
+      },
+      {
+        "file": "arrange_flowers.tar.part-0006",
+        "bytes": 10737418240,
+        "sha256": "c893b3645dc9210269aa3221a1e441dbe06e401270702d625986f2250c4b238b"
+      },
+      {
+        "file": "arrange_flowers.tar.part-0007",
+        "bytes": 10737418240,
+        "sha256": "2044f1e18a568d14f04cf2348bc2e8a3e8741d453709e06a33f959b5a5a966f1"
+      },
+      {
+        "file": "arrange_flowers.tar.part-0008",
+        "bytes": 10737418240,
+        "sha256": "49290b4c62d0bc3163594263341d490062b619765dc465ed181e8002d25bbeb1"
+      },
+      {
+        "file": "arrange_flowers.tar.part-0009",
+        "bytes": 10737418240,
+        "sha256": "815361bf46a0acfe3e74d0729ea6af9103412678959056f65b149f89dd821e59"
+      },
+      {
+        "file": "arrange_flowers.tar.part-0010",
+        "bytes": 10737418240,
+        "sha256": "568053b9a4039539e624161cb5833d73957c14852599343a47e38a451b7d78d3"
+      },
+      {
+        "file": "arrange_flowers.tar.part-0011",
+        "bytes": 10737418240,
+        "sha256": "39fc74219c18aa1be755da4664bbb5025639d3e65d2e3b9fd85fa3b02f8a4f85"
+      },
+      {
+        "file": "arrange_flowers.tar.part-0012",
+        "bytes": 10737418240,
+        "sha256": "3b9fa899305103f3f16b642224f838104fea0a0fcd3c1289a11d558a4fd95fb0"
+      },
+      {
+        "file": "arrange_flowers.tar.part-0013",
+        "bytes": 10737418240,
+        "sha256": "1cc35361851629b94c7bdd9a9a9dbccfdd7a0cc233c2f815a924add049a8ea83"
+      },
+      {
+        "file": "arrange_flowers.tar.part-0014",
+        "bytes": 10737418240,
+        "sha256": "7ed78da303fd397d72df9c86acf91cfeaa79d8932cf3cdecde4cc078129384ee"
+      },
+      {
+        "file": "arrange_flowers.tar.part-0015",
+        "bytes": 10737418240,
+        "sha256": "e1edaffdfe98508f07c7083c3d4885f1f631cb0c9c7efa7b8175ec4c917b79ca"
+      },
+      {
+        "file": "arrange_flowers.tar.part-0016",
+        "bytes": 5915545600,
+        "sha256": "4f45f20da54200b2a15cb5c81557d07df54b7644575fdb3f14b49b228ffa647a"
+      }
+    ],
+    "hang_the_cup": [
+      {
+        "file": "hang_the_cup.tar.part-0000",
+        "bytes": 10737418240,
+        "sha256": "1ae064939ebcb7caff464a334d5ed1ac09c73e3e5c49207d219c9e5861e7f264"
+      },
+      {
+        "file": "hang_the_cup.tar.part-0001",
+        "bytes": 10737418240,
+        "sha256": "78547b6a38b9cc04845cc1df78c963f0ebecace93a6cbe89333772c74a85f7bc"
+      },
+      {
+        "file": "hang_the_cup.tar.part-0002",
+        "bytes": 4009953280,
+        "sha256": "deeb92d56b27f3c841e6a0a170c487a4884145d3fd1c629bbb80b6993dacbc6e"
+      }
+    ],
+    "pick_out_the_green_blocks": [
+      {
+        "file": "pick_out_the_green_blocks.tar.part-0000",
+        "bytes": 10737418240,
+        "sha256": "1c0c447c7cd3aa14f2c87639a21f5ffeaf2812636d0bf9f2f5adc86a8237ec9a"
+      },
+      {
+        "file": "pick_out_the_green_blocks.tar.part-0001",
+        "bytes": 10737418240,
+        "sha256": "4c5644b290a8be0a29bc8755d1fdc88dc969e2f25f98d18f94261c4152095b2f"
+      },
+      {
+        "file": "pick_out_the_green_blocks.tar.part-0002",
+        "bytes": 10737418240,
+        "sha256": "fed99fdac9483cbb1e5116af2091782c7a03b84076d8f1a10326f6831e8b568f"
+      },
+      {
+        "file": "pick_out_the_green_blocks.tar.part-0003",
+        "bytes": 10737418240,
+        "sha256": "077622a0156be1a197bc93873c1b06ee6518a7b012160c420423855152d57859"
+      },
+      {
+        "file": "pick_out_the_green_blocks.tar.part-0004",
+        "bytes": 10737418240,
+        "sha256": "2d2eab6f36293d9a46ff122b8a1fdb15f8542f4ffe48bdfc459da9a85d44816e"
+      },
+      {
+        "file": "pick_out_the_green_blocks.tar.part-0005",
+        "bytes": 10737418240,
+        "sha256": "7dfdf30cc8cb8467d9a4872bc5d3f5ede1ec5fa230f6b23e2a8c8a255d2672b1"
+      },
+      {
+        "file": "pick_out_the_green_blocks.tar.part-0006",
+        "bytes": 1858222080,
+        "sha256": "a429bfa1b6c5b896201bd71d1439f73eec86204f7d3d223cc5d70343f9054ab6"
+      }
+    ],
+    "press_the_button": [
+      {
+        "file": "press_the_button.tar.part-0000",
+        "bytes": 10737418240,
+        "sha256": "8e9d97f618c916bd47eedbfede0f23eb99c495cc051d96896d946f34b16bba2a"
+      },
+      {
+        "file": "press_the_button.tar.part-0001",
+        "bytes": 10737418240,
+        "sha256": "112495292afe1960361f775e2e99087cfff0fcbb413eaba4fead3abeb0241d3b"
+      },
+      {
+        "file": "press_the_button.tar.part-0002",
+        "bytes": 9580933120,
+        "sha256": "835aea895d08c32d0271a566dbbee1b62b9c5e081759222c7d996b1a548d7ff5"
+      }
+    ],
+    "turn_on_the_light_switch": [
+      {
+        "file": "turn_on_the_light_switch.tar.part-0000",
+        "bytes": 10737418240,
+        "sha256": "eb71d5ecaa22f95843fc48f0eb14018d78b9df8a01dc4c40650f725731a8ef11"
+      },
+      {
+        "file": "turn_on_the_light_switch.tar.part-0001",
+        "bytes": 5361674240,
+        "sha256": "6fe0dd680412c8c3ec21d7fe9a34eb4facc79ec476ae1037299e77362d38ac1a"
+      }
+    ],
+    "water_the_flowers": [
+      {
+        "file": "water_the_flowers.tar.part-0000",
+        "bytes": 10737418240,
+        "sha256": "814c140ecfa4da7a2ae4505036ab6187c50e159eec1ca0d6cf617901f6441e4b"
+      },
+      {
+        "file": "water_the_flowers.tar.part-0001",
+        "bytes": 10737418240,
+        "sha256": "f1c66ce394d105265496b01359ac6bc0c8156effdf72df4aa4df58b8a7316453"
+      },
+      {
+        "file": "water_the_flowers.tar.part-0002",
+        "bytes": 10737418240,
+        "sha256": "349c5b9e018bbdec4752554defeab14b2544b0de159d30ca126a946d4534da25"
+      },
+      {
+        "file": "water_the_flowers.tar.part-0003",
+        "bytes": 10737418240,
+        "sha256": "47438e32a4757b8f8e2a23c115707d143b4d7f36ebff6a1985ca6feac2b6b61d"
+      },
+      {
+        "file": "water_the_flowers.tar.part-0004",
+        "bytes": 3449221120,
+        "sha256": "b3514e9f83e345a8ac2059867e1ddf97728907820bdd05b93a495c9592e39a3d"
+      }
+    ],
+    "wipe_the_table": [
+      {
+        "file": "wipe_the_table.tar.part-0000",
+        "bytes": 10737418240,
+        "sha256": "39b3737cf1c7d4061743b02842a58cdad517a1c83b256426cb4e09d277619414"
+      },
+      {
+        "file": "wipe_the_table.tar.part-0001",
+        "bytes": 10737418240,
+        "sha256": "f6bc713c7d759b5c8a8a30e273e6ae53b2b44610c16c63612a4b2b70a2ad53a6"
+      },
+      {
+        "file": "wipe_the_table.tar.part-0002",
+        "bytes": 10737418240,
+        "sha256": "082ac99a5df46747e42ea3ccbb3611a6ff89070c17ec9692ad4fffac94a9ff0f"
+      },
+      {
+        "file": "wipe_the_table.tar.part-0003",
+        "bytes": 10737418240,
+        "sha256": "9f8cc1115121652555b5a52e2116800736ef26effc68ad3d00699cf3b338f417"
+      },
+      {
+        "file": "wipe_the_table.tar.part-0004",
+        "bytes": 4642887680,
+        "sha256": "233db5ac73f2543b2b272bb40e8f90d22db618b2d448b59e55b8e1f055efb52f"
+      }
+    ]
+  }
+}

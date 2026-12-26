@@ -4,6 +4,7 @@ This repository preserves source attribution and license notices. It does not re
 
 | Component | Source | Terms retained here |
 |---|---|---|
+| EXP-013 RTC modifications | [RoboChallenge/openpi](https://github.com/RoboChallenge/openpi/tree/dd5c5ca93ce229017477a75fdda9f16654ab91ef), based on Physical Intelligence OpenPI | [Apache-2.0](runtimes/table30_arx5/LICENSE) and upstream headers. The materialized checkout retains the upstream Gemma notice. [Table30v2](https://huggingface.co/datasets/RoboChallenge/Table30v2) and model weights must be obtained separately. |
 | StarVLA and experiment adaptations | https://github.com/starVLA/starVLA | Root LICENSE and each runtime/LICENSE; existing source headers |
 | OpenPI, openpi-client | https://github.com/Physical-Intelligence/openpi and https://github.com/robocasa-benchmark/openpi | Each `runtimes/*/playground/Code/openpi_robocasa365/LICENSE` (Apache-2.0) and `LICENSE_GEMMA.txt` |
 | Transformers patch files | OpenPI's pinned `models_pytorch/transformers_replace`; upstream Hugging Face Transformers | Original copyright/Apache headers preserved; full installed Transformers is generated locally, not vendored |

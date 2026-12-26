@@ -1,0 +1,212 @@
+diff --git a/src/openpi_rtc/models/model.py b/src/openpi_rtc/models/model.py
+index fa29e07..3b2f424 100644
+--- a/src/openpi_rtc/models/model.py
++++ b/src/openpi_rtc/models/model.py
+@@ -280,4 +280,8 @@ class BaseModelConfig(abc.ABC):
+         model = nnx.eval_shape(self.create, jax.random.key(0))
+         graphdef, state = nnx.split(model)
++        if "foresight" in params or getattr(self,"appearance",False) or getattr(self,"change",False):
++            expected = {name for name in ("appearance","change") if getattr(self, name, False)}
++            if set(params.get("foresight", {})) != expected:
++                raise ValueError("The checkpoint's future query groups do not match the policy switches")
+         if remove_extra_params:
+             params = ocp.transform_utils.intersect_trees(state.to_pure_dict(), params)
+diff --git a/src/openpi_rtc/models/pi0.py b/src/openpi_rtc/models/pi0.py
+index cbcd981..74e6eb3 100644
+--- a/src/openpi_rtc/models/pi0.py
++++ b/src/openpi_rtc/models/pi0.py
+@@ -11,4 +11,5 @@ from openpi_rtc.models import model as _model
+ from openpi_rtc.models import pi0_config
+ import openpi_rtc.models.gemma as _gemma
++from openpi_rtc.models import foresight
+ import openpi_rtc.models.siglip as _siglip
+ from openpi_rtc.shared import array_typing as at
+@@ -101,4 +102,14 @@ class Pi0(_model.BaseModel):
+             self.action_time_mlp_out = nnx.Linear(action_expert_config.width, action_expert_config.width, rngs=rngs)
+         self.action_out_proj = nnx.Linear(action_expert_config.width, config.action_dim, rngs=rngs)
++        self.foresight = {}
++        if config.appearance or config.change:
++            width = paligemma_config.width
++            features = _siglip.decode_variant("So400m/14")["width"]
++            key = rngs.params()
++            for name, enabled, times in (("appearance", config.appearance, 2), ("change", config.change, 1)):
++                if enabled:
++                    self.foresight[name] = foresight.Branch(
++                        width, features, times, rngs=nnx.Rngs(jax.random.fold_in(key, times))
++                    )
+
+         # This attribute gets automatically set by model.train() and model.eval().
+@@ -314,4 +325,30 @@ class Pi0(_model.BaseModel):
+         self, rng: at.KeyArrayLike, observation: _model.Observation, actions: _model.Actions, *, train: bool = False
+     ) -> at.Float[at.Array, "*b ah"]:
++        if train and self.foresight:
++            raise ValueError("Use training_loss with teacher and future frames when a query group is enabled.")
++        return self._flow(rng, observation, actions, train=train)[0]
++
++    def training_loss(self, rng, observation, actions, frames, teacher, step):
++        flow, queries = self._flow(rng, observation, actions, train=True)
++        action = flow.mean()
++        info = {"action_loss": action}
++        if not self.foresight:
++            return action, info
++        if frames is None or teacher is None:
++            raise ValueError("Future supervision requires RGB targets and a frozen teacher")
++        # Call the same official augmentation with the SAME per-example RNG, once per offset.
++        # The student forward above never has a reference to the future frames.
++        pre_rng = jax.random.split(rng, 3)[0]
++        def augment(rgb):
++            images = {k: rgb[:, v].astype(jnp.float32) / 255. * 2. - 1. for v, k in enumerate(_model.IMAGE_KEYS)}
++            obs = _model.preprocess_observation(pre_rng, observation.replace(images=images), train=True)
++            return jnp.stack([obs.images[k] for k in _model.IMAGE_KEYS], axis=1)
++
++        pair = jax.vmap(augment, in_axes=1, out_axes=1)(frames.rgb)
++        present = jnp.stack([observation.image_masks[k] for k in _model.IMAGE_KEYS], axis=1)
++        aux, metrics = foresight.objective(self.foresight, queries, pair, frames.valid & present[:, None], teacher, step)
++        return action + aux, {**info, **metrics}
++
++    def _flow(self, rng, observation, actions, *, train):
+         preprocess_rng, noise_rng, time_rng = jax.random.split(rng, 3)
+         observation = _model.preprocess_observation(preprocess_rng, observation, train=train)
+@@ -363,4 +400,9 @@ class Pi0(_model.BaseModel):
+             attn_mask = make_attn_mask(input_mask, ar_mask)
+             positions = jnp.cumsum(input_mask, axis=1) - 1
++        prefix_len = prefix_tokens.shape[1]
++        if self.foresight:
++            prefix_tokens, _, attn_mask, positions = foresight.insert(
++                self.foresight, prefix_tokens, prefix_mask, attn_mask, positions
++            )
+         (prefix_out, suffix_out), _ = self.PaliGemma.llm(
+             [prefix_tokens, suffix_tokens], mask=attn_mask, positions=positions, adarms_cond=[None, adarms_cond]
+@@ -380,5 +422,5 @@ class Pi0(_model.BaseModel):
+             loss = loss * in_episode_mask[..., None]
+
+-        return jnp.mean(loss, axis=-1)
++        return jnp.mean(loss, axis=-1), prefix_out[:, prefix_len:] if self.foresight else None
+
+     @override
+@@ -448,4 +490,10 @@ class Pi0(_model.BaseModel):
+         prefix_attn_mask = make_attn_mask(prefix_mask, prefix_ar_mask)
+         positions = jnp.cumsum(prefix_mask, axis=1) - 1
++        action_start = jnp.sum(prefix_mask, axis=-1)[:, None]
++        if self.foresight:
++            prefix_tokens, prefix_mask, prefix_attn_mask, positions = foresight.insert(
++                self.foresight, prefix_tokens, prefix_mask, prefix_attn_mask, positions
++            )
++            action_start = action_start + 64
+         _, kv_cache = self.PaliGemma.llm([prefix_tokens, None], mask=prefix_attn_mask, positions=positions)
+
+@@ -475,5 +523,5 @@ class Pi0(_model.BaseModel):
+             )
+             # `positions` is shape (b, suffix_len) indicating the positions of the suffix tokens
+-            positions = jnp.sum(prefix_mask, axis=-1)[:, None] + jnp.cumsum(suffix_mask, axis=-1) - 1
++            positions = action_start + jnp.cumsum(suffix_mask, axis=-1) - 1
+
+             (prefix_out, suffix_out), _ = self.PaliGemma.llm(
+diff --git a/src/openpi_rtc/models/pi0_config.py b/src/openpi_rtc/models/pi0_config.py
+index 6133ba9..98ba770 100644
+--- a/src/openpi_rtc/models/pi0_config.py
++++ b/src/openpi_rtc/models/pi0_config.py
+@@ -30,8 +30,12 @@ class Pi0Config(_model.BaseModelConfig):
+     # - the action expert uses adaRMSNorm to inject the flow matching timestep
+     pi05: bool = False
++    appearance: bool = False
++    change: bool = False
+     # This config option is not used directly by the model, but it is read by the ModelTransformFactory.
+     discrete_state_input: bool = None  # type: ignore
+
+     def __post_init__(self):
++        if (self.appearance or self.change) and (not self.pi05 or self.action_horizon != 50):
++            raise ValueError("Future queries require pi05 with horizon 50")
+         if self.max_token_len is None:
+             object.__setattr__(self, "max_token_len", 200 if self.pi05 else 48)
+diff --git a/src/openpi_rtc/shared/download.py b/src/openpi_rtc/shared/download.py
+index 8868825..2f986f9 100644
+--- a/src/openpi_rtc/shared/download.py
++++ b/src/openpi_rtc/shared/download.py
+@@ -49,5 +49,5 @@ def maybe_download(url: str, *, force_download: bool = False, **kwargs) -> pathl
+
+     # Short circuit if this is a local path.
+-    if parsed.scheme == "":
++    if parsed.scheme == "" or pathlib.Path(url).is_absolute():
+         path = pathlib.Path(url)
+         if not path.exists():
+diff --git a/src/openpi_rtc/training/checkpoints.py b/src/openpi_rtc/training/checkpoints.py
+index 8a8d7cb..a68bc1e 100644
+--- a/src/openpi_rtc/training/checkpoints.py
++++ b/src/openpi_rtc/training/checkpoints.py
+@@ -5,5 +5,5 @@ import concurrent.futures as futures
+ import dataclasses
+ import logging
+-from typing import Protocol
++from typing import Protocol, TYPE_CHECKING
+
+ from etils import epath
+@@ -14,5 +14,6 @@ import orbax.checkpoint.future as future
+ from openpi_rtc.shared import array_typing as at
+ import openpi_rtc.shared.normalize as _normalize
+-import openpi_rtc.training.data_loader as _data_loader
++if TYPE_CHECKING:
++    import openpi_rtc.training.data_loader as _data_loader
+ import openpi_rtc.training.utils as training_utils
+
+diff --git a/src/openpi_rtc/training/config.py b/src/openpi_rtc/training/config.py
+index 0623183..f903d88 100644
+--- a/src/openpi_rtc/training/config.py
++++ b/src/openpi_rtc/training/config.py
+@@ -2014,4 +2014,19 @@ _CONFIGS_DICT = {config.name: config for config in _CONFIGS}
+
+
++def table30_arx5(*, appearance: bool = False, change: bool = False) -> TrainConfig:
++    """Same native ARX5 RTC configuration for both training and loading a policy."""
++    base = _CONFIGS_DICT["cvpr_multitask_arx5_rtc"]
++    if not (appearance or change):
++        return base
++    suffix = ("_appearance" if appearance else "") + ("_change" if change else "")
++    model = dataclasses.replace(base.model, appearance=appearance, change=change)
++    return dataclasses.replace(base, name=base.name+suffix, model=model)
++
++
++for _a, _c in ((True, False), (False, True), (True, True)):
++    _variant = table30_arx5(appearance=_a, change=_c)
++    _CONFIGS_DICT[_variant.name] = _variant
++
++
+ def cli() -> TrainConfig:
+     return tyro.extras.overridable_config_cli({k: (k, v) for k, v in _CONFIGS_DICT.items()})
+diff --git a/src/openpi_rtc/training/utils.py b/src/openpi_rtc/training/utils.py
+index 527e197..f3ab762 100644
+--- a/src/openpi_rtc/training/utils.py
++++ b/src/openpi_rtc/training/utils.py
+@@ -22,4 +22,6 @@ class TrainState:
+     ema_decay: float | None = struct.field(pytree_node=False)
+     ema_params: nnx.State | None = None
++    # Initial SigLIP, checkpointed only in train_state. Never optimized or exported with the policy.
++    frozen_vision: nnx.State | None = None
+
+
+diff --git a/src/openpi_rtc/training/weight_loaders.py b/src/openpi_rtc/training/weight_loaders.py
+index 42f4aa0..6396a3d 100644
+--- a/src/openpi_rtc/training/weight_loaders.py
++++ b/src/openpi_rtc/training/weight_loaders.py
+@@ -9,5 +9,5 @@ import numpy as np
+ import openpi.models.model as _model
+ import openpi.shared.array_typing as at
+-import openpi.shared.download as download
++import openpi_rtc.shared.download as download
+
+ logger = logging.getLogger(__name__)
+@@ -52,5 +52,5 @@ class CheckpointWeightLoader(WeightLoader):
+         loaded_params = _model.restore_params(download.maybe_download(self.params_path), restore_type=np.ndarray)
+         # Add all missing LoRA weights and any newly introduced adaRMS conditioning parameters.
+-        return _merge_params(loaded_params, params, missing_regex=".*(lora.*|knob_.*)")
++        return _merge_params(loaded_params, params, missing_regex=".*(lora.*|knob_.*)|foresight/.*")
+
+
+diff --git a/src/openpi/training/sharding.py b/src/openpi/training/sharding.py
+--- a/src/openpi/training/sharding.py
++++ b/src/openpi/training/sharding.py
+@@ -79,3 +79,3 @@
+         # replicate small arrays
+-        if (arr_size := np.prod(array.shape) * np.dtype(array.dtype).itemsize) < min_size_bytes:
++        if (arr_size := np.prod(array.shape, dtype=np.int64) * np.dtype(array.dtype).itemsize) < min_size_bytes:
+             return jax.sharding.NamedSharding(mesh, jax.sharding.PartitionSpec())
