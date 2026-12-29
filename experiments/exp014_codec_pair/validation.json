@@ -1,0 +1,429 @@
+{
+  "date": "2026-12-29",
+  "environment": {
+    "policy": {
+      "av": "18.0.0",
+      "numpy": "1.26.4",
+      "pillow": "12.3.0",
+      "pyarrow": "25.0.0",
+      "torch": "2.7.1+cu128",
+      "transformers": "4.53.2"
+    },
+    "python": "3.11",
+    "simulation": {
+      "av": "18.0.0",
+      "mujoco": "3.3.1",
+      "renderer": "NVIDIA H100 80GB HBM3/PCIe/SSE2"
+    }
+  },
+  "experiment": "EXP-014",
+  "formal_design": {
+    "bootstrap_tasks": 20000,
+    "cells_per_scene": 4,
+    "maximum_executed_requests": 1447200,
+    "maximum_shadow_requests": 60000,
+    "maximum_steps": 7236000,
+    "scenes": 1000,
+    "tasks": 50
+  },
+  "formal_episodes": 0,
+  "formal_updates": 0,
+  "four_gpu_config_only": {
+    "accumulation": 2,
+    "cache_id": "fde3c58479ac906035ecdbee953d2d10f1a0fa3bcb0927b1c8684d4e0c2a8acc",
+    "code_sha256": "9e94871d44c1fc390696c471d0e84f3fc6de20718d5fb7256d8c064697cc38c2",
+    "global_batch": 64,
+    "micro_batch": 8,
+    "schedule_steps": 100000,
+    "seed": 42,
+    "warmup_steps": 1000,
+    "world": 4
+  },
+  "full_index": {
+    "episodes": 30000,
+    "files": {
+      "action.npy": "575928cb6d7a40319c96a152c407801a67f0c7f05c65af78fd799c8744336ffc",
+      "episodes.json": "d5e2eb2953735f9aaccdf0c559505fa99e779d79f0c618990e707968a7c1c51d",
+      "keep.npy": "f96b474a4f8b8f18e2622ea219a22ac0d10582c74838f8dd0c3aebd8519ead25",
+      "lang.npy": "dd089913efeba15d03e4638f6ef1dfe4fed30ba9aa47559cc12c55ee163431c3",
+      "slots.npy": "9d2537c132a4e2e60c6fd5c2c071a231abd9d8a2bb52b740cfb3cb349d6141f9",
+      "state.npy": "fda4551be345f35253cb03898edccb5eae78e103f380c18c03e1178ddb6df7b5",
+      "text.json": "6f4792b34417cb0b1f2306565c5782db974afa9e5251c871c18178518db266cd"
+    },
+    "schema": 1,
+    "seed": 42,
+    "selected": 1838392,
+    "slots_sha256": "28d3527d685d2911d8f2e4f722438e2358e5633699f99f447bc02986644da5b8",
+    "smoke": false,
+    "source": "713f646a5b57f4ad5065982aca0731f58703b10d942204dead321ed2f94dc2dc",
+    "steps": 30000,
+    "timepoints": 27815381
+  },
+  "inputs": {
+    "camera_pairs": 1920,
+    "max_state_action_difference": 0,
+    "rgb_mse": 13.088869805261492,
+    "sampled_slots": 640,
+    "shared_targets": "2c15a335cb86fd1daf455ccc966711907e747d4cb1ec4161c722d46b8fa07329"
+  },
+  "limitations": [
+    "One H100. Four-GPU DDP has not been run.",
+    "Four source episodes rendered. No full image cache generated.",
+    "No formal training or evaluation. No success-rate or method-effect estimate."
+  ],
+  "pilot": {
+    "eager": {
+      "cells": {
+        "A": {
+          "calls": 3,
+          "native": true,
+          "shadow": 3,
+          "steps": 15
+        },
+        "B": {
+          "calls": 3,
+          "native": true,
+          "shadow": 0,
+          "steps": 15
+        },
+        "C": {
+          "calls": 3,
+          "native": true,
+          "shadow": 3,
+          "steps": 15
+        },
+        "D": {
+          "calls": 3,
+          "native": true,
+          "shadow": 0,
+          "steps": 15
+        }
+      },
+      "elapsed_excluding_model_load_s": 61.69,
+      "exact_loads": 2,
+      "receipt_fingerprint": "f5369f2881c54eb83883d7ab4e84071456c87983dfb563930defbd54c83aaf62",
+      "receipt_sha256": "008229a5416f78c7989c7c4c07c4e38dc9d76aeb96df979e759183af7e84adfb",
+      "reused_same_record": true
+    },
+    "graph": {
+      "action_shape": [
+        50,
+        12
+      ],
+      "cells": {
+        "A": {
+          "calls": 3,
+          "native": true,
+          "same_eager_hash": true,
+          "shadow": 3,
+          "steps": 15
+        },
+        "B": {
+          "calls": 3,
+          "native": true,
+          "same_eager_hash": true,
+          "shadow": 0,
+          "steps": 15
+        },
+        "C": {
+          "calls": 3,
+          "native": true,
+          "same_eager_hash": true,
+          "shadow": 3,
+          "steps": 15
+        },
+        "D": {
+          "calls": 3,
+          "native": true,
+          "same_eager_hash": true,
+          "shadow": 0,
+          "steps": 15
+        }
+      },
+      "elapsed_excluding_model_load_s": 65.58,
+      "eval_code": "e989495477615d452eda9ce93fbf35a8159bfd4f9908b94b42935bf4e3e087ad",
+      "exact_loads": 2,
+      "graph_action_chunks": {
+        "C": {
+          "equal": 18,
+          "requests": 18
+        },
+        "U": {
+          "equal": 18,
+          "requests": 18
+        }
+      },
+      "receipt_fingerprint": "a6d8acc324286fde945b6bd2e45b555f44fdcbb03eaadcece883abee9b78ec1b",
+      "receipt_sha256": "cd72fa244331f81f1984eacc3f7525e60a52db59fb59c4269ee14fa8830c65a8",
+      "reused_same_record": true
+    },
+    "outside_frozen_panel": true,
+    "seed": 3404816877,
+    "task": "CloseBlenderLid"
+  },
+  "population_inventory": {
+    "checked": "list and nonzero size, raw simulator files only",
+    "files": 90000,
+    "n": 30000,
+    "present": 30000,
+    "size": 25813144491
+  },
+  "reference": {
+    "max_error": 0,
+    "slots": 640,
+    "tail_windows": 83
+  },
+  "replay": {
+    "episodes": [
+      {
+        "length": 130,
+        "max_state_error": 0.0,
+        "pair_seconds": 7.017,
+        "retained": 61,
+        "task": "TurnOnMicrowave"
+      },
+      {
+        "length": 353,
+        "max_state_error": 0.0,
+        "pair_seconds": 14.294,
+        "retained": 127,
+        "task": "OpenCabinet"
+      },
+      {
+        "length": 643,
+        "max_state_error": 0.0,
+        "pair_seconds": 19.341,
+        "retained": 172,
+        "task": "KettleBoiling"
+      },
+      {
+        "length": 802,
+        "max_state_error": 0.0,
+        "pair_seconds": 22.536,
+        "retained": 178,
+        "task": "PrepareCoffee"
+      }
+    ],
+    "stored_pngs": 3228,
+    "zip_bytes": 188841201
+  },
+  "simulator_interface": {
+    "action_layout_equal": true,
+    "issues": [
+      {
+        "state.base_position": [
+          "float32",
+          -2.273258924484253,
+          2.615063428878784,
+          -1.0,
+          1.0
+        ]
+      },
+      {
+        "state.base_position": [
+          "float32",
+          -2.273327350616455,
+          2.6165690422058105,
+          -1.0,
+          1.0
+        ]
+      }
+    ],
+    "raw_bridge_equal": true
+  },
+  "smoke": {
+    "accepted": true,
+    "cache_id": "fde3c58479ac906035ecdbee953d2d10f1a0fa3bcb0927b1c8684d4e0c2a8acc",
+    "code": "9e94871d44c1fc390696c471d0e84f3fc6de20718d5fb7256d8c064697cc38c2",
+    "results": {
+      "C": {
+        "action_first_last": [
+          0.4085449278354645,
+          0.4656320810317993
+        ],
+        "checkpoint_bytes": 39720288009,
+        "cursor": 640,
+        "devices": [
+          "NVIDIA H100 80GB HBM3"
+        ],
+        "equal_leaves": 5503,
+        "equal_updates": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "median_logged_step_s": 3.8729008194059134,
+        "model_spec_checked": true,
+        "native_signature_keys": 813,
+        "peak_allocated_gib": 68.26916885375977,
+        "restored_step": 5,
+        "step": 10
+      },
+      "U": {
+        "action_first_last": [
+          0.4076334834098816,
+          0.46161091327667236
+        ],
+        "checkpoint_bytes": 39720288009,
+        "cursor": 640,
+        "devices": [
+          "NVIDIA H100 80GB HBM3"
+        ],
+        "equal_leaves": 5503,
+        "equal_updates": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "median_logged_step_s": 3.86939371842891,
+        "model_spec_checked": true,
+        "native_signature_keys": 813,
+        "peak_allocated_gib": 68.26635789871216,
+        "restored_step": 5,
+        "step": 10
+      }
+    },
+    "same_input_probe": {
+      "inputs": "8bb75ef5f3a76b99429b514aa325b608b9d337b462810c95aa27a270e2934abd",
+      "predicted": "ed15bc9dd57293efee8aa99e7bc658823d55c93e55741f6488922676bc5fa967",
+      "probe_seed": 42,
+      "shape": [
+        8,
+        50,
+        32
+      ]
+    },
+    "smoke": true,
+    "zero_update_equal": true
+  },
+  "status": "engineering_only",
+  "timing_only": {
+    "eager": {
+      "calls": 780,
+      "cells": {
+        "A": {
+          "calls": 210,
+          "first_frame_matches_pilot": true,
+          "first_request_s": 14.680454201996326,
+          "last_request_s": 133.25350911077112,
+          "matched_prefix": true,
+          "requests": 180,
+          "shadow": 10,
+          "steady_s_per_5_actions": 0.5983939082885282,
+          "steps": 900
+        },
+        "B": {
+          "calls": 180,
+          "first_frame_matches_pilot": true,
+          "first_request_s": 142.61324297077954,
+          "last_request_s": 265.0616514151916,
+          "matched_prefix": true,
+          "requests": 180,
+          "shadow": 0,
+          "steady_s_per_5_actions": 0.6838672487891814,
+          "steps": 900
+        },
+        "C": {
+          "calls": 210,
+          "first_frame_matches_pilot": true,
+          "first_request_s": 274.23004364501685,
+          "last_request_s": 391.13152596447617,
+          "matched_prefix": true,
+          "requests": 180,
+          "shadow": 10,
+          "steady_s_per_5_actions": 0.5967157613210512,
+          "steps": 900
+        },
+        "D": {
+          "calls": 180,
+          "first_frame_matches_pilot": true,
+          "first_request_s": 400.31981490086764,
+          "last_request_s": 526.1483135698363,
+          "matched_prefix": true,
+          "requests": 180,
+          "shadow": 0,
+          "steady_s_per_5_actions": 0.7028848248032423,
+          "steps": 900
+        }
+      },
+      "elapsed_s": 527.1936941435561,
+      "horizon": 900,
+      "model_s": 245.66897375602275,
+      "panel_projection_gpu_h": 276.827,
+      "same_initial_state": true
+    },
+    "graph": {
+      "backend": "checked_graph",
+      "calls": 780,
+      "cells": {
+        "A": {
+          "calls": 210,
+          "first_frame_matches_pilot": true,
+          "first_request_s": 14.502058078534901,
+          "last_request_s": 86.44020959734917,
+          "matched_prefix": true,
+          "requests": 180,
+          "shadow": 10,
+          "steady_s_per_5_actions": 0.3540312969539116,
+          "steps": 900
+        },
+        "B": {
+          "calls": 180,
+          "first_frame_matches_pilot": true,
+          "first_request_s": 95.47156715672463,
+          "last_request_s": 177.75553380977362,
+          "matched_prefix": true,
+          "requests": 180,
+          "shadow": 0,
+          "steady_s_per_5_actions": 0.4590486837055027,
+          "steps": 900
+        },
+        "C": {
+          "calls": 210,
+          "first_frame_matches_pilot": true,
+          "first_request_s": 186.7150626378134,
+          "last_request_s": 256.4034892451018,
+          "matched_prefix": true,
+          "requests": 180,
+          "shadow": 10,
+          "steady_s_per_5_actions": 0.37165372825321363,
+          "steps": 900
+        },
+        "D": {
+          "calls": 180,
+          "first_frame_matches_pilot": true,
+          "first_request_s": 265.242702816613,
+          "last_request_s": 347.45459585729986,
+          "matched_prefix": true,
+          "requests": 180,
+          "shadow": 0,
+          "steady_s_per_5_actions": 0.45819805842444034,
+          "steps": 900
+        }
+      },
+      "elapsed_s": 348.2424086900428,
+      "horizon": 900,
+      "model_s": 66.76867310516536,
+      "panel_projection_gpu_h": 179.702,
+      "same_initial_state": true
+    },
+    "projection": "All horizons reached. Add 909/5 times the sum of all four measured steady request intervals to the 900-step scene time, multiply by 1000, divide by 3600. Single-task estimate only.",
+    "seed": 3404816877,
+    "task": "CloseBlenderLid"
+  },
+  "wrapper": {
+    "real_single_gpu_stages": [
+      "smoke-data",
+      "smoke-train U",
+      "smoke-train C",
+      "smoke-check",
+      "smoke-eval",
+      "smoke-eval reuse"
+    ],
+    "same_weight_file_hashes_as_initial_check": true
+  }
+}

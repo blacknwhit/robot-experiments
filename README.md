@@ -1,5 +1,7 @@
 # robot-experiments
 
+[EXP-014 · RoboCasa365 · 同源无损 / H.264 配对训练 · 单卡验收与 H100 交接](experiments/exp014_codec_pair/README.zh-CN.md)
+
 [EXP-013 · RoboChallenge Table30 V2 / ARX5 七任务 · 外观与差分 Query · Astra 八卡训练交接](experiments/exp013_table30_arx5/README.zh-CN.md)
 
 [Human300 · ours_ELAN4D / ELAN4D · 单机八卡 75k 训练、续跑与评测](experiments/exp011_elan4d_human300/README.zh-CN.md)
