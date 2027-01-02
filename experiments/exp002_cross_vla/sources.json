@@ -1,0 +1,52 @@
+{
+  "1657": {
+    "folder": "pretrain/atomic/CoffeeSetupMug/20250819/lerobot",
+    "episode": 52,
+    "files": {
+      "1657_numeric.parquet": "f8c14c7f980f1a95879a22cc4921d882a50c11cd98c994599f127bb3476b8e4b",
+      "1657_robot0_agentview_left.mp4": "81a36ec2b0f8c87fa1b413827ecd88254c9566f37a2e773c6f4952da47757b59",
+      "1657_robot0_agentview_right.mp4": "dceaba4d79aa6b13aabf8a24a5a36f96055ea8f7fcfd820feaca3b41895c6440",
+      "1657_robot0_eye_in_hand.mp4": "52089c42eb7cc19782581ac231ac873b7e897950ea5e8761af50f18bc9d5ee9d"
+    }
+  },
+  "2749": {
+    "folder": "pretrain/atomic/OpenDrawer/20250819/lerobot",
+    "episode": 0,
+    "files": {
+      "2749_numeric.parquet": "0bc118151335eb6f25343d408ec4e72533a8245b4705c91eb15266c40d53ea14",
+      "2749_robot0_agentview_left.mp4": "9787fd2a6c67a2470d5d9d2fa9e3c4a59b12b37946aabc4d9128811f8e883197",
+      "2749_robot0_agentview_right.mp4": "8bb62f75a255bc7360cbef7ec2ad75e3cec2dd9c18e41b0c0d1936eed8150175",
+      "2749_robot0_eye_in_hand.mp4": "21762bbe34d8c09ec97927197a4e1fc974688fb55bf37f02d1f6330710cf5f90"
+    }
+  },
+  "5219": {
+    "folder": "pretrain/atomic/PickPlaceSinkToCounter/20250819/lerobot",
+    "episode": 0,
+    "files": {
+      "5219_numeric.parquet": "ffed3871440c9349e7cfde1884ddee471c572ad8aa8c187d3b3d746343e1615d",
+      "5219_robot0_agentview_left.mp4": "118eb022aa78190d6c6e5a4218d48f43c53438d2d1bf28badc5e84eadbff309c",
+      "5219_robot0_agentview_right.mp4": "3e0082781a586b27e967b4a5e9452117934e3d0fc4bc6d7fb6f7e06d36b4d44b",
+      "5219_robot0_eye_in_hand.mp4": "88fe1835c4169b2c48eccf8fbc1d0e597507b6acd04bcbdeb253317ccb9684d3"
+    }
+  },
+  "6610": {
+    "folder": "pretrain/atomic/TurnOnElectricKettle/20250820/lerobot",
+    "episode": 0,
+    "files": {
+      "6610_numeric.parquet": "f63cc33977f4618c73edd4e6ab4ff638a073182d68696cf370b3494c10470838",
+      "6610_robot0_agentview_left.mp4": "465cd1f8b59e2e4c01fd8594f79cdec34b60905387243339c038cc0feedbce9b",
+      "6610_robot0_agentview_right.mp4": "8ad8c4cba2eda2ed44801f8f07f1291c6672eb918aff563051e90058518440a6",
+      "6610_robot0_eye_in_hand.mp4": "6c912be91c6da597329694a7d984c82e2b01056e12d41bf1a3760d0251d04fa7"
+    }
+  },
+  "6664": {
+    "folder": "pretrain/atomic/TurnOnElectricKettle/20250820/lerobot",
+    "episode": 54,
+    "files": {
+      "6664_numeric.parquet": "0ed55154ec2a073333839fd06e3f143fb9b104770f89987cbeef27161077c006",
+      "6664_robot0_agentview_left.mp4": "15c23e13fcd7c57527e0100bc9c851054aabcd21f4ebfd7172bbad4250623d97",
+      "6664_robot0_agentview_right.mp4": "b791bc75b6a7904768787ea7be910dd6ad45dffba7f6bca2fd1b60fe185a3411",
+      "6664_robot0_eye_in_hand.mp4": "dad5e7b2ee09ab5d1dbf89c17cb71dda0e7f219a2584b82f31adb4c0dff55142"
+    }
+  }
+}

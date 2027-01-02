@@ -46,8 +46,14 @@ def validate_checkpoint(checkpoint, expected_recipe):
     step = int(match[1]); run = checkpoint.parent.parent
     cfg = yaml.safe_load((run / 'config.full.yaml').read_text())
     assert recipe_hash(cfg) == expected_recipe, 'Training recipe mismatch'
-    identity = json.loads((run / 'teacher_identity.json').read_text())
-    assert identity['teacher_sha256'] == TEACHER_SHA, 'Teacher identity mismatch'
+    control = cfg['framework']['pi05']['foresight'].get('future_control')
+    if control != 'pixel':
+        identity = json.loads((run / 'teacher_identity.json').read_text())
+        expected_teacher = TEACHER_SHA
+        if control:
+            from openpi.models_pytorch.future_controls import JEPA_SHA
+            expected_teacher = JEPA_SHA
+        assert identity['teacher_sha256'] == expected_teacher, 'Teacher identity mismatch'
     completed = [entry for entry in summary_entries(run)
                  if entry.get('steps') == step and entry.get('consumed_batches') == step
                  and Path(entry.get('state_checkpoint', '')).resolve() == checkpoint]

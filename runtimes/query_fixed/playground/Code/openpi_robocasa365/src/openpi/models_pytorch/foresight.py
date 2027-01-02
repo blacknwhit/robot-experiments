@@ -32,6 +32,8 @@ class ForesightConfig:
     teacher_ema_decay: float | None = None
     augmentation: str = "deterministic"
     target_cache: str | None = None
+    future_control: str | None = None
+    early_control_query: bool = False
 
     @classmethod
     def parse(cls, value=None, *, horizon=50):
@@ -45,15 +47,22 @@ class ForesightConfig:
                 if key in value:
                     value[key] = tuple(value[key])
             result = cls(**value)
+        if result.early_control_query and not (result.enabled and result.future_control):
+            raise ValueError("Early second query requires a 128Q control")
         if result.enabled:
             if result.num_queries != 64 or result.version != "multi_target_asym_v1":
                 raise ValueError("V1.1 requires exactly 64 shared queries")
             if result.attention_mode not in ("x_to_q_then_action", "bidirectional_xq"):
                 raise ValueError("Unknown foresight attention mode")
-            if result.future_offsets != (math.ceil(horizon / 2), horizon):
-                raise ValueError("RoboCasa synchronous targets must match half/full action horizon")
-            if len(set(result.future_offsets)) != 2 or min(result.future_offsets) <= 0:
-                raise ValueError("Two distinct future times required")
+            if result.future_control is not None:
+                if (result.future_control not in ("pixel", "sparse", "dense") or horizon != 50
+                        or result.teacher_ema_decay is not None or not result.auxiliary_enabled
+                        or result.augmentation != "official_pytorch_temporal_sync_v1"
+                        or result.attention_mode != "x_to_q_then_action" or len(result.future_view_keys) != 3):
+                    raise ValueError("Invalid 128Q future control contract")
+            expected = tuple(range(1, 51)) if result.future_control == "dense" else (math.ceil(horizon / 2), horizon)
+            if result.future_offsets != expected:
+                raise ValueError(f"Future targets must match offsets {expected}")
             if not result.future_view_keys or len(set(result.future_view_keys)) != len(result.future_view_keys):
                 raise ValueError("Unique explicit camera slots required")
             if result.teacher_microbatch < 1 or result.loss_warmup_optimizer_steps < 1:
@@ -74,6 +83,12 @@ class ForesightConfig:
 
     def signature(self, d, dv, grid):
         contract = asdict(self)
+        if not self.early_control_query:
+            contract.pop("early_control_query")
+        if self.future_control is None:
+            contract.pop("future_control")
+        elif self.future_control in ("sparse", "dense"):
+            contract["target_space"] = "vjepa21_vitb16_ema_224_raw_2_or_50_v1"
         # Execution placement and target caching do not change the learned model.
         for key in ("teacher_microbatch", "target_cache"):
             contract.pop(key)

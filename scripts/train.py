@@ -8,6 +8,9 @@ from pri4r_profiles import expected_global_batch
 
 def training_environment(config):
     variant=config['portable']['variant'];env=environment(variant)
+    if variant=='query_fixed' and config['framework']['pi05']['foresight'].get('future_control') in ('sparse','dense'):
+        src=Path(config['framework']['pi05']['video_weights']).parent/'vjepa2'
+        env['PYTHONPATH'] += os.pathsep + str(src)
     if variant in POSITION_VARIANTS or variant == 'pri4r_paper':env['CUBLAS_WORKSPACE_CONFIG']=':4096:8'
     resource_home = config['portable'].get('resource_home', Path(config['run_root_dir']).parent)
     env['OPENPI_DATA_HOME']=str(Path(resource_home)/'cache/openpi')

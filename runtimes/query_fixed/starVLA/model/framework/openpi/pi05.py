@@ -214,6 +214,13 @@ class OpenPIPi05(baseframework):
             self.load_openpi_weights(init_checkpoint)
         self.change_loss_weight = _cfg_get(pi_cfg, "change_loss_weight", None)
         change_only = _cfg_get(pi_cfg, "change_only", False)
+        self.video_weights = _cfg_get(pi_cfg, "video_weights", None)
+        if fs.future_control:
+            if not fs.enabled or change_only or self.change_loss_weight is not None:
+                raise ValueError("Controls require two groups with a single auxiliary objective")
+            if fs.future_control != "pixel" and not self.video_weights:
+                raise ValueError("Video controls require video_weights")
+            self.policy_model.enable_change_queries()
         if change_only and self.change_loss_weight is None:
             raise ValueError("Change-only requires change_loss_weight")
         if self.change_loss_weight is not None:
@@ -233,7 +240,8 @@ class OpenPIPi05(baseframework):
             "policy_seed_version": "sha256_u32_v1",
             "foresight": {
                 "enabled": self.policy_model.foresight.enabled,
-                "num_queries": self.policy_model.foresight.num_queries if self.policy_model.foresight.enabled else 0,
+                "num_queries": 128 if self.policy_model.foresight.future_control else (
+                    self.policy_model.foresight.num_queries if self.policy_model.foresight.enabled else 0),
                 "attention_mode": self.policy_model.foresight.attention_mode,
                 "future_offsets": list(self.policy_model.foresight.future_offsets),
                 "future_view_keys": list(self.policy_model.foresight.future_view_keys),
@@ -354,6 +362,7 @@ class OpenPIPi05(baseframework):
         }
         auxiliary = self.policy_model.foresight.enabled and self.policy_model.foresight.auxiliary_enabled
         paired_images = None
+        params = None
         if auxiliary:
             fs = self.policy_model.foresight
             for sample in examples:
@@ -363,10 +372,14 @@ class OpenPIPi05(baseframework):
             if fs.augmentation == "official_pytorch_temporal_sync_v1":
                 if any("future_features" in sample for sample in examples):
                     raise ValueError("Synchronized augmentation requires RGB targets, not cached features")
-                from openpi.models_pytorch.foresight_preprocessing import preprocess_pair
+                from openpi.models_pytorch.foresight_preprocessing import preprocess_pair, preprocess_video
                 paired_images = torch.as_tensor(np.stack([s["future_images"] for s in examples]), device=actions.device)
-                observation, paired_images, _ = preprocess_pair(
-                    observation, paired_images, camera_order=fs.future_view_keys, train=self.training)
+                if fs.future_control in ("sparse", "dense"):
+                    observation, paired_images, params = preprocess_video(
+                        observation, paired_images, camera_order=fs.future_view_keys, train=self.training)
+                else:
+                    observation, paired_images, _ = preprocess_pair(
+                        observation, paired_images, camera_order=fs.future_view_keys, train=self.training)
                 policy_kwargs["images_preprocessed"] = True
         losses = self.policy_model(
             observation,
@@ -379,6 +392,12 @@ class OpenPIPi05(baseframework):
             device = actions.device
             valid = torch.as_tensor(np.stack([s["future_valid"] for s in examples]), device=device, dtype=torch.bool)
             result = {"action_loss": losses["action_loss"].mean()}
+            if fs.future_control:
+                from openpi.models_pytorch.future_controls import control_terms
+                teacher = None if fs.future_control == "pixel" else self.get_future_teacher(device)
+                result.update(control_terms(fs.future_control, losses["future_prediction"],
+                                            paired_images, valid, teacher=teacher, params=params))
+                return result
             if not self.policy_model.change_only:
                 if all("future_features" in s for s in examples):
                     teacher = self.get_future_teacher(device)
@@ -405,6 +424,17 @@ class OpenPIPi05(baseframework):
         return {"action_loss": losses.mean()}
 
     def get_future_teacher(self, device):
+        fs = self.policy_model.foresight
+        if fs.future_control == "pixel":
+            raise RuntimeError("Pixel reconstruction has no teacher")
+        if fs.future_control:
+            if self._teacher is None:
+                from openpi.models_pytorch.future_controls import FrozenVideoTeacher
+                self._teacher = FrozenVideoTeacher(self.video_weights, device, fs.teacher_microbatch)
+                if self.run_output_dir:
+                    _verify_teacher_identity(Path(self.run_output_dir) / "teacher_identity.json",
+                                             self._teacher.identity, is_writer=int(os.environ.get("RANK", "0")) == 0)
+            return self._teacher
         if self._teacher is None:
             from openpi.models_pytorch.foresight_targets import FrozenInitialTeacher, EMATeacher
             decay = self.policy_model.foresight.teacher_ema_decay
@@ -506,6 +536,11 @@ class OpenPIPi05(baseframework):
                 "preprocessing": (p.foresight.augmentation if p.foresight.augmentation != "deterministic"
                                   else "openpi_resize_with_pad_rgb_224_minus1_plus1_v1"),
             }
+            if p.foresight.future_control:
+                from openpi.models_pytorch.future_controls import target_shape
+                resolved["resolved_shapes"] = dict(D=queries.shape[-1], queries=[1,128,queries.shape[-1]],
+                    target=["B", *target_shape(p.foresight.future_control)])
+                resolved["visibility"] = [[1,0,0,0],[1,1,0,0],[1,0,1,0],[1,1,1,1]]
             if self.change_loss_weight is not None:
                 resolved["change_loss_weight"] = self.change_loss_weight
                 resolved["resolved_shapes"]["change_queries"] = list(p.change_queries.shape)

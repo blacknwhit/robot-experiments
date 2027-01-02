@@ -115,10 +115,15 @@ class PI0Pytorch(nn.Module):
             nn.init.normal_(self.future_queries, std=self.foresight.query_init_std)
             if self.foresight.auxiliary_enabled:
                 self.future_decoder = FutureDecoder(paligemma_config.width, self.foresight_dv,
-                    len(self.foresight.future_offsets), len(self.foresight.future_view_keys), self.foresight_grid)
+                    2, len(self.foresight.future_view_keys), self.foresight_grid)
             self.register_buffer("foresight_signature", self.foresight.signature(
                 paligemma_config.width, self.foresight_dv, self.foresight_grid))
 
+        if self.foresight.early_control_query:
+            # Match the original eight-GPU runs' RNG order without registering
+            # an extra decoder or a second parameter before clean-base loading.
+            self._pending_query = torch.randn_like(self.future_queries) * self.foresight.query_init_std
+            FutureDecoder(paligemma_config.width, self.foresight_dv, 1, 3, self.foresight_grid)
         if self.pi05:
             self.time_mlp_in = nn.Linear(action_expert_config.width, action_expert_config.width)
             self.time_mlp_out = nn.Linear(action_expert_config.width, action_expert_config.width)
@@ -222,14 +227,26 @@ class PI0Pytorch(nn.Module):
         from openpi.models_pytorch.foresight import FutureDecoder
         fs = self.foresight
         if not (fs.enabled and fs.auxiliary_enabled and fs.attention_mode == "x_to_q_then_action"
-                and fs.future_offsets == (25, 50) and len(fs.future_view_keys) == 3
+                and (fs.future_control or fs.future_offsets == (25, 50)) and len(fs.future_view_keys) == 3
                 and fs.augmentation == "official_pytorch_temporal_sync_v1"
-                and fs.teacher_ema_decay == 1.0 and self.config.action_horizon == 50):
+                and (fs.future_control or fs.teacher_ema_decay == 1.0) and self.config.action_horizon == 50):
             raise ValueError("G2 requires the G8-FIXED time, camera and teacher contract")
         with torch.random.fork_rng(devices=[]):
-            self.change_queries = nn.Parameter(torch.randn_like(self.future_queries) * fs.query_init_std)
-            self.change_decoder = FutureDecoder(self.future_queries.shape[-1], self.foresight_dv,
-                                                k=1, v=3, grid=self.foresight_grid)
+            if fs.early_control_query:
+                self.change_queries = nn.Parameter(self._pending_query)
+                del self._pending_query
+            else:
+                self.change_queries = nn.Parameter(torch.randn_like(self.future_queries) * fs.query_init_std)
+            if fs.future_control:
+                if change_only:
+                    raise ValueError("Both query groups are required")
+                # Materialize the original 6-head decoder first, above, for identical
+                # G2 query initialization. Replace it before building the optimizer.
+                from openpi.models_pytorch.future_controls import ControlDecoder
+                self.future_decoder = ControlDecoder(self.future_queries.shape[-1], fs.future_control)
+            else:
+                self.change_decoder = FutureDecoder(self.future_queries.shape[-1], self.foresight_dv,
+                                                    k=1, v=3, grid=self.foresight_grid)
         self.register_buffer("change_signature", torch.tensor([25, 50, 64, 114], dtype=torch.int64))
         if change_only:
             # Match the exact dual-branch initialization and RNG state, then
@@ -444,6 +461,9 @@ class PI0Pytorch(nn.Module):
         if return_components:
             out = {"action_loss": action_loss, "velocity": v_t}
             if self.foresight.enabled:
+                if self.foresight.future_control:
+                    out["future_prediction"] = self.future_decoder(prefix_out[:, -128:])
+                    return out
                 if hasattr(self, "change_queries"):
                     out["change_prediction"] = self.change_decoder(prefix_out[:, -64:])
                 if not self.change_only:

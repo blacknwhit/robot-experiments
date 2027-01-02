@@ -1,0 +1,226 @@
+{
+  "arm": "groot",
+  "torch": "2.7.1+cu128",
+  "transformers": "4.51.3",
+  "cudnn": 90701,
+  "sources": {
+    "alpha.py": "530f462f7eef044391a3e867ebe8ae9ad3c6d39fb3755f265aed86ae13490ef4",
+    "n1.py": "8198dccb2aa6916cf79c94b6be6ccaffb73aa48fd5b7d2f4e51b3853e374b3c9",
+    "g2.py": "5aeb95fb4dfaf3ff7f0312f3a811a0534eed8fa017403074df51aa78dc975fe2",
+    "human300.py": "b5441abf3f213d2644586f04eeae6cc3ccdead9872ee1dfe50db7e0b657b7bc5",
+    "smoke.py": "ba6c5a16b5ad7ea0d23b2dbf45dc207df399f38dfe6a35c4e708415fb7750eee",
+    "run.sh": "6e2ea75438b12f8287d3829891fa4e84d8b6a67e4e0b4cc7de8b774c5009ccb6"
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "trainable": 1528755264,
+  "layout": true,
+  "windows": [
+    [
+      1657,
+      159
+    ],
+    [
+      2749,
+      69
+    ]
+  ],
+  "action_sha256": "1c2ee04b07dba3ebfd28a66e846fe4d912430691f2d671e2a069c8cc251e6f87",
+  "images_sha256": "da5dd6d745f84d501a69ab5945387ad6a13b958ba50534349f69d4f8eb52feb4",
+  "branches": {
+    "action_only_grad": [
+      0.07131493836641312,
+      0.06847772747278214
+    ],
+    "hidden": [
+      2,
+      128,
+      2048
+    ],
+    "action_shape": [
+      2,
+      16,
+      12
+    ],
+    "repeat_max": 0.0,
+    "appearance": {
+      "own": 51.9476318359375,
+      "cross": 0.0,
+      "action": 0.015625
+    },
+    "change": {
+      "own": 52.387428283691406,
+      "cross": 0.0,
+      "action": 0.01910400390625
+    }
+  },
+  "teacher": {
+    "teacher_sha256": "b2b43d91a70d44e4feb7de096a4fa46718fea942c6d4cccc3697372d222d0e6c",
+    "preprocessing": "openpi_resize_with_pad_rgb_224_minus1_plus1_v1",
+    "target_space": "pre_projector_last_hidden_state",
+    "grid": [
+      16,
+      16
+    ],
+    "dv": 1152,
+    "precision": "bfloat16"
+  },
+  "targets": {
+    "target_sha256": "a1397bbf2ff42694b7375f802194556d88e2e8cb6156c873db5d7664a74e4aac",
+    "shape": [
+      2,
+      3,
+      3,
+      256,
+      1152
+    ],
+    "invalid_prediction_grad": 0.0,
+    "valid_pairs_one_missing": 5
+  },
+  "aux_check": {
+    "aux_to_queries": [
+      [
+        0.209198996424675,
+        0.0
+      ],
+      [
+        0.0,
+        0.3054812550544739
+      ]
+    ],
+    "tail": [
+      1657,
+      214
+    ],
+    "tail_total": 0.0964525118470192,
+    "tail_action": 0.0964525118470192,
+    "tail_valid": [
+      0.0,
+      0.0
+    ]
+  },
+  "debug_steps": [
+    {
+      "step": 1,
+      "window": [
+        1657,
+        159
+      ],
+      "seconds": 0.6575414910912514,
+      "gradients": {
+        "future_query": 0.09838875383138657,
+        "change_query": 0.0911494717001915,
+        "appearance": 0.0,
+        "change": 0.0,
+        "action_head": 0.5828052163124084
+      },
+      "preclip": 1.0469651222229004,
+      "weights": [
+        0.0,
+        0.0
+      ],
+      "query_update_max": [
+        1.0006129741668701e-05,
+        1.0006129741668701e-05
+      ],
+      "loss": 0.024721166118979454,
+      "action": 0.024721166118979454,
+      "appearance": 1.0105503797531128,
+      "change": 0.990253746509552
+    },
+    {
+      "step": 2,
+      "window": [
+        2749,
+        69
+      ],
+      "seconds": 0.22412987425923347,
+      "gradients": {
+        "future_query": 0.06434977799654007,
+        "change_query": 0.06629456579685211,
+        "appearance": 8.465259452350438e-05,
+        "change": 6.460293661803007e-05,
+        "action_head": 0.3068106770515442
+      },
+      "preclip": 0.8927369117736816,
+      "weights": [
+        0.0001,
+        5e-05
+      ],
+      "query_update_max": [
+        1.0021030902862549e-05,
+        1.0021030902862549e-05
+      ],
+      "loss": 0.009948198683559895,
+      "action": 0.009797939099371433,
+      "appearance": 1.0043333768844604,
+      "change": 0.9965229034423828
+    },
+    {
+      "step": 3,
+      "window": [
+        5219,
+        92
+      ],
+      "seconds": 0.21488205716013908,
+      "gradients": {
+        "future_query": 0.2789016664028168,
+        "change_query": 0.214481383562088,
+        "appearance": 0.0001592202897882089,
+        "change": 0.00012281515228096396,
+        "action_head": 0.7852559685707092
+      },
+      "preclip": 3.0989856719970703,
+      "weights": [
+        0.0002,
+        0.0001
+      ],
+      "query_update_max": [
+        1.0039657354354858e-05,
+        1.0039657354354858e-05
+      ],
+      "loss": 0.0734362006187439,
+      "action": 0.07313694059848785,
+      "appearance": 1.0067249536514282,
+      "change": 0.9791753888130188
+    },
+    {
+      "step": 4,
+      "window": [
+        6610,
+        5
+      ],
+      "seconds": 0.24632226675748825,
+      "gradients": {
+        "future_query": 0.22428889572620392,
+        "change_query": 0.21212992072105408,
+        "appearance": 0.00024534284602850676,
+        "change": 0.0001908268895931542,
+        "action_head": 1.0590403079986572
+      },
+      "preclip": 1.9958428144454956,
+      "weights": [
+        0.00030000000000000003,
+        0.00015000000000000001
+      ],
+      "query_update_max": [
+        1.0064337402582169e-05,
+        1.0064803063869476e-05
+      ],
+      "loss": 0.1917153000831604,
+      "action": 0.1912706345319748,
+      "appearance": 0.9944429397583008,
+      "change": 0.975590705871582
+    }
+  ],
+  "formal_updates": 0,
+  "allocated_GiB": 30.390614986419678,
+  "reserved_GiB": 30.84765625,
+  "post_update_shape": [
+    2,
+    16,
+    12
+  ],
+  "post_update_rms": 0.1478738933801651,
+  "accepted": true,
+  "scope": "Original single H100 engineering smoke. Source hashes refer to the pre-port scripts. No formal training."
+}

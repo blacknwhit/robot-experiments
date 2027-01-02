@@ -1,5 +1,7 @@
 # robot-experiments
 
+[EXP-002 · Astra 五组交接 · RGB 像素 / V-JEPA 2.1 双帧与 50 帧 / StarVLA-α / GR00T N1.5](experiments/exp002_query_fixed/FIVE.zh-CN.md)
+
 [EXP-014 · RoboCasa365 · 同源无损 / H.264 配对训练 · 单卡验收与 H100 交接](experiments/exp014_codec_pair/README.zh-CN.md)
 
 [EXP-013 · RoboChallenge Table30 V2 / ARX5 七任务 · 外观与差分 Query · Astra 八卡训练交接](experiments/exp013_table30_arx5/README.zh-CN.md)

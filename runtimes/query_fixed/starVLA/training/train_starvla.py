@@ -100,10 +100,16 @@ def build_accelerator(cfg) -> Accelerator:
         )
     else:
         # Preserve the historical StarVLA path when the opt-in mode is disabled.
+        # ForesightTrainer fetches all G microbatches before backward so it can
+        # count valid targets globally. EOF is therefore visible G-1 backwards
+        # early. For these controls only the G-th backward may trigger a step.
+        pi05 = getattr(getattr(cfg, "framework", None), "pi05", None)
+        control = getattr(getattr(pi05, "foresight", None), "future_control", None)
         accelerator = Accelerator(
             deepspeed_plugin=DeepSpeedPlugin(),
             gradient_accumulation_plugin=GradientAccumulationPlugin(
-                num_steps=gradient_accumulation_steps, sync_each_batch=True),
+                num_steps=gradient_accumulation_steps, sync_each_batch=True,
+                sync_with_dataloader=not bool(control)),
         )
     accelerator.print(accelerator.state)
     if official_precision:

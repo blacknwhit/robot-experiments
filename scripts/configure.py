@@ -6,7 +6,13 @@ from common import ROOT, VARIANTS, POSITION_VARIANTS, runtime, sha256
 from pri4r_profiles import PROFILES,load_profile
 
 def render(variant, home, run_id, world, stop=70000, smoke=False, engineering=False, formal=False,
-           experiment_root=None, training_profile=None, g2=False, g2_change_only=False):
+           experiment_root=None, training_profile=None, g2=False, g2_change_only=False,
+           future_control=None, control_init="portable"):
+    if control_init not in ("portable", "before-time-mlp") or (not future_control and control_init!="portable"):
+        raise ValueError("Control initialization is scoped to --future-control")
+    if future_control is not None and (future_control not in ('pixel','sparse','dense')
+            or variant != 'query_fixed' or g2 or g2_change_only):
+        raise ValueError('Use one --future-control on query_fixed, without G2 switches')
     if (g2 or g2_change_only) and variant != 'query_fixed':
         raise ValueError('G2 options are only available for query_fixed')
     profile=load_profile(training_profile) if training_profile is not None else None
@@ -50,7 +56,26 @@ def render(variant, home, run_id, world, stop=70000, smoke=False, engineering=Fa
         c['framework']['pi05']['change_loss_weight'] = 0.05
     if g2_change_only:
         c['framework']['pi05']['change_only'] = True
+    if future_control:
+        pi=c['framework']['pi05']
+        data=c['datasets']['vla_data']
+        offsets=list(range(1,51)) if future_control=='dense' else [25,50]
+        pi['foresight'].update(future_control=future_control, future_offsets=offsets,
+                               teacher_ema_decay=None, loss_weight=0.15, teacher_microbatch=4)
+        if control_init=="before-time-mlp":
+            pi['foresight']['early_control_query']=True
+        data['foresight_offsets']=offsets
+        if future_control!='pixel':
+            pi['video_weights']=str(home/'models/vjepa2_1_vitb_dist_vitG_384.pt')
+            pi['foresight']['teacher_microbatch']=1
+        if future_control=='dense':
+            # Up to 150 uint8 target images per window, with no change to batch/order.
+            data.update(num_workers=4, prefetch_factor=1)
     c['datasets']['vla_data']['per_device_batch_size']=(128 if variant == 'pri4r_paper' else 64)//world
+    if future_control:
+        # Keep one ordered group per GPU, including on 2/4-card nodes.
+        c['datasets']['vla_data']['per_device_batch_size']=8
+        c['trainer']['gradient_accumulation_steps']=8//world
     c['trainer']['stop_after_steps']=stop
     if smoke:c['trainer'].update(save_interval=1,logging_frequency=1)
     c['portable']={'variant':variant,'world_size':world,'smoke':smoke}
@@ -99,11 +124,16 @@ def main():
     p.add_argument('--experiment-root', type=Path,
                    help='V3/Pri4R outputs only; --home still supplies existing data, base, GT and caches')
     p.add_argument('--g2',action='store_true',help='Add the signed RGB-change queries to query_fixed')
+    p.add_argument('--future-control', choices=('pixel','sparse','dense'),
+                   help='128Q with RGB reconstruction or sparse/dense V-JEPA 2.1 targets')
+    p.add_argument('--control-init',choices=('portable','before-time-mlp'),default='portable',
+                   help='Use portable G2 initialization or reproduce the eight-GPU control draw order')
     p.add_argument('--g2-change-only',action='store_true',
                    help='Keep just the 64 G2 change queries and three signed RGB-difference targets')
     a=p.parse_args();c=render(a.variant,a.home,a.run_id,a.gpus,a.stop,a.smoke,a.engineering,a.formal,
                             experiment_root=a.experiment_root,training_profile=a.training_profile,
-                            g2=a.g2,g2_change_only=a.g2_change_only)
+                            g2=a.g2,g2_change_only=a.g2_change_only,future_control=a.future_control,
+                            control_init=a.control_init)
     if a.out.exists():raise FileExistsError('Refusing to overwrite an existing resolved recipe')
     a.out.parent.mkdir(parents=True,exist_ok=True);a.out.write_text(yaml.safe_dump(c,sort_keys=False))
     print(a.out.resolve())

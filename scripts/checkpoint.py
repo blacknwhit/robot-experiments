@@ -20,7 +20,10 @@ def required_files(world,fixed=False):
 
 def validate(path,cfg,deep=True):
     path=Path(path);step=int(re.fullmatch(r'checkpoint-([1-9][0-9]*)',path.name)[1])
-    world=cfg['portable']['world_size'];fixed=cfg['portable']['variant']=='query_fixed'
+    world=cfg['portable']['world_size']
+    query=cfg['portable']['variant']=='query_fixed'
+    control=query and cfg.get('framework',{}).get('pi05',{}).get('foresight',{}).get('future_control')
+    fixed=query and not control  # No EMA state for pixels or the frozen V-JEPA encoder.
     paper=cfg['portable']['variant']=='pri4r_paper'
     batch=expected_global_batch(cfg)
     acc=cfg.get('trainer',{}).get('gradient_accumulation_steps',1)
@@ -82,6 +85,19 @@ def validate(path,cfg,deep=True):
     from safetensors import safe_open
     with safe_open(str(weights),framework='pt',device='cpu') as f:
         if not f.keys():raise ValueError('Empty model')
+        if control:
+            prefix='policy_model.' if 'policy_model.future_queries' in f.keys() else ''
+            for key in ('future_queries','change_queries'):
+                if tuple(f.get_slice(prefix+key).get_shape())!=(1,64,2048):
+                    raise ValueError('Missing 128Q control group')
+            decoder=prefix+'future_decoder.'
+            width=6*3*28*28 if control=='pixel' else 3*2*2*768
+            if tuple(f.get_slice(decoder+'proj.weight').get_shape())!=(width,1024):
+                raise ValueError('Wrong control readout')
+            if control in ('sparse','dense'):
+                bins=1 if control=='sparse' else 25
+                if tuple(f.get_slice(decoder+'times').get_shape())!=(1,bins,1,1024):
+                    raise ValueError('Wrong video lattice')
     return step
 
 def choose_latest(run,cfg,validator=validate):

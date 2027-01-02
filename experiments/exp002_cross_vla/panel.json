@@ -1,0 +1,30 @@
+{
+  "tasks": {
+    "1657": "Pick the mug from the counter and place it under the coffee machine dispenser.",
+    "2749": "Open the left drawer.",
+    "5219": "Pick the squash from the sink and place it on the plate located on the counter.",
+    "6610": "Press down the lever to turn on the electric kettle."
+  },
+  "windows": [
+    [
+      1657,
+      159
+    ],
+    [
+      1657,
+      61
+    ],
+    [
+      2749,
+      69
+    ],
+    [
+      5219,
+      92
+    ],
+    [
+      6610,
+      5
+    ]
+  ]
+}

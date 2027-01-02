@@ -71,6 +71,19 @@ def apply_params(images, params):
     return (torch.clamp(value, 0, 1) * 2.0 - 1.0).permute(0, 3, 1, 2).contiguous()
 
 
+def preprocess_video(observation, frames, *, camera_order, train=True, params=None):
+    """Use exactly G2's augmentation shapes on the policy path in both controls."""
+    if frames.shape[1] == 2:
+        obs, pair, _ = preprocess_pair(observation, frames, camera_order=camera_order, train=train, params=params)
+        return obs, pair, None  # Already augmented.
+    if frames.shape[1] != 50 or frames.dtype != torch.uint8:
+        raise ValueError("Dense targets require the uint8 50-frame clip")
+    # Avoid B x 50 x 3 FP32 augmented targets resident during the student forward.
+    pair = frames[:, [24, 49]].float() / 127.5 - 1.
+    obs, _, used = preprocess_pair(observation, pair, camera_order=camera_order, train=train, params=params)
+    return obs, frames, used  # Apply identical parameters to all frames in teacher microbatches.
+
+
 def preprocess_pair(observation, future_images, *, camera_order, train=True, params=None):
     """Return a fresh observation and targets; never mutate loader input arrays.
 

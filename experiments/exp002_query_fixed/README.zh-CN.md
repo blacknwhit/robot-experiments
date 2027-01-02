@@ -2,6 +2,8 @@
 
 [返回实验总览](../../EXPERIMENTS.md)
 
+[五组实验与 Astra 交接](FIVE.zh-CN.md) · [三种 128Q 未来监督对照](CONTROLS.zh-CN.md) · [StarVLA-α 和 GR00T N1.5](../exp002_cross_vla/README.zh-CN.md)
+
 可选扩展 [G2 训练与恢复](G2.zh-CN.md) 支持 `--g2` 保留原六图目标并增加变化预测，或 `--g2-change-only` 仅保留三视角的有符号 RGB 差分特征监督。两个开关都不传即为原版。
 
 ## 实验定义
